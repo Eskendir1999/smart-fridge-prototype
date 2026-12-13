@@ -2838,8 +2838,11 @@ document.getElementById('save-edit-btn').addEventListener('click', ()=>{
   if(!currentProduct) return;
   const arr = getArr(currentProduct.list);
   const p = arr[currentProduct.idx];
+  // Пустое количество или 0 сервер не примет: подсказываем и оставляем экран правки открытым.
+  const qtyNum = parseFloat(document.getElementById('edit-qty-num').value);
+  if(!(qtyNum > 0)){ showToast('Укажите количество больше нуля', true); return; }
   p.name = document.getElementById('edit-name').value.trim() || p.name;
-  p.qtyNum = parseFloat(document.getElementById('edit-qty-num').value) || 0;
+  p.qtyNum = qtyNum;
   p.unit = document.getElementById('edit-qty-unit').value;
   p.location = document.getElementById('edit-location').value;
   p.expiresOn = document.getElementById('edit-exp').value || p.expiresOn;

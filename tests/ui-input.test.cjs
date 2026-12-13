@@ -29,21 +29,42 @@ test('− never goes below zero, and an empty field starts from zero', () => {
   assert.equal(q.step('шт', '', 1), 1);
 });
 
-test('editing a product with an empty or zero quantity keeps the old quantity instead of sending 0',
-  { todo: 'known issue 13.12: the edit screen sends 0, the server refuses it and «Не удалось сохранить» appears' }, () => {
-  const node = nodes(); const sent = [];
+function editSandbox(qtyValue){
+  const node = nodes(); const sent = [], toasts = [];
+  let screenClosed = false;
   const product = { name: 'Молоко', qtyNum: 1, unit: 'л', location: 'Средняя полка', expiresOn: '2026-12-20' };
   const c = vm.createContext({
     document: { getElementById: node }, currentProduct: { list: 'fridge', idx: 0 }, fridgeData: [product], freezerData: [],
-    getArr: l => l === 'freezer' ? c.freezerData : c.fridgeData, dbUpdateItem: p => sent.push(p.qtyNum),
-    updateSummary(){}, renderFridgeList(){}, renderMissingAlert(){}, renderSuggestRow(){}, showToast(){}, openProduct(){},
-    history: { pop(){} }, currentCompartment: 'fridge',
+    dbUpdateItem: p => sent.push(p.qtyNum),
+    updateSummary(){}, renderFridgeList(){}, renderMissingAlert(){}, renderSuggestRow(){}, openProduct(){},
+    showToast: (msg, isError = false) => toasts.push({ msg, isError }),
+    history: { pop(){ screenClosed = true; } }, currentCompartment: 'fridge',
   });
-  Object.assign(node('edit-name'), { value: 'Молоко' }); Object.assign(node('edit-qty-num'), { value: '' });
+  c.getArr = l => l === 'freezer' ? c.freezerData : c.fridgeData;
+  Object.assign(node('edit-name'), { value: 'Молоко' }); Object.assign(node('edit-qty-num'), { value: qtyValue });
   Object.assign(node('edit-qty-unit'), { value: 'л' }); Object.assign(node('edit-location'), { value: 'Средняя полка' });
-  const body = between("document.getElementById('save-edit-btn').addEventListener('click', ()=>{", '\n});');
-  vm.runInContext(body.replace("document.getElementById('save-edit-btn').addEventListener('click', ()=>{", '(function(){').replace(/\n\}\);$/, '\n})();'), c);
-  assert.notDeepEqual(sent, [0]);
+  const head = "document.getElementById('save-edit-btn').addEventListener('click', ()=>{";
+  const body = between(head, '\n});');
+  vm.runInContext(body.replace(head, '(function(){').replace(/\n\}\);$/, '\n})();'), c);
+  return { product, sent, toasts, screenClosed: () => screenClosed };
+}
+
+test('editing a product with an empty or zero quantity sends nothing, asks for a quantity and keeps the screen open', () => {
+  for(const value of ['', '0', '-1']){
+    const s = editSandbox(value);
+    assert.deepEqual(s.sent, [], value);
+    assert.deepEqual(s.toasts, [{ msg: 'Укажите количество больше нуля', isError: true }], value);
+    assert.equal(s.product.qtyNum, 1, value);
+    assert.equal(s.screenClosed(), false, value);
+  }
+});
+
+test('editing a product with a normal quantity saves it as before', () => {
+  const s = editSandbox('0.5');
+  assert.deepEqual(s.sent, [0.5]);
+  assert.equal(s.product.qtyNum, 0.5);
+  assert.deepEqual(s.toasts, [{ msg: 'Сохранено', isError: false }]);
+  assert.equal(s.screenClosed(), true);
 });
 
 test('bot reads weight with a comma or a dot, and rejects nonsense', () => {
