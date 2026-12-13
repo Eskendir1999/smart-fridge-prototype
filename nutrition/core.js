@@ -236,7 +236,8 @@ function profileWords(profile){
   return Array.isArray(v) ? v.filter(x => typeof x === 'string' && x.trim()).slice(0, 12) : [];
 }
 function dishText(dish){
-  const parts = [dish.title, dish.desc, ...(dish.items || []), ...(dish.need || []).map(n => n.n)];
+  // Состав хранится как {name, qty}: берём название, иначе свои слова не находились в составе.
+  const parts = [dish.title, dish.desc, ...(dish.items || []).map(i => (i && i.name) || i), ...(dish.need || []).map(n => n.n)];
   return (' ' + parts.filter(Boolean).join(' ') + ' ').toLowerCase();
 }
 
@@ -291,7 +292,8 @@ const SFDiet = (() => {
     const byKey = new Map();
     week(p).forEach(({slots}) => slots.forEach(({dish}) => (dish.need || []).forEach(n => { if(!byKey.has(n.k)) byKey.set(n.k, {name:n.n, keyword:n.k}); })));
     const all = [...byKey.values()].concat(DAILY_NEEDS);
-    return all.filter(x => !inventory.some(name => norm(name).includes(norm(x.keyword))));
+    // keyword бывает списком вариантов (огурц/огурец/огурч): сверяем каждый, как в приложении.
+    return all.filter(x => ![].concat(x.keyword).some(k => inventory.some(name => norm(name).includes(norm(k)))));
   }
   // Что из блюд можно приготовить из того, что есть дома (как «Можно приготовить» в приложении).
   function cookable(inventory, p){

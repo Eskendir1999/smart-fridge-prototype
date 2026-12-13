@@ -103,8 +103,7 @@ test('weekly menu removes dishes whose name holds a word the person excluded', (
   assert.equal(D.blockReason(caviar, p), 'Исключено: икра');
 });
 
-test('weekly menu removes a dish whose ingredient list holds an excluded word',
-  { todo: 'known issue 13.12: own words are checked in the name and description but not in the ingredient list' }, () => {
+test('weekly menu removes a dish whose ingredient list holds an excluded word', () => {
   const p = { ...woman, meal_choices: { _exclude: ['кефир'] } };
   const lunch = D.week(p)[0].slots[1].dish;
   assert.ok(!lunch.items.some(i => /кефир/i.test(i.name)), lunch.title);
@@ -125,8 +124,7 @@ test('«Не хватает продуктов» leaves out what is at home and 
   assert.ok(yogurt.some(n => /огурц/i.test(n)), 'yogurt does not count as cucumbers');
 });
 
-test('«Не хватает продуктов» in the bot stops asking for vegetables once cucumbers are at home',
-  { todo: 'known issue 13.12: the bot compares a list of word variants as one string, so vegetables always look missing' }, () => {
+test('«Не хватает продуктов» in the bot stops asking for vegetables once cucumbers are at home', () => {
   const home = D.missing(woman, ['Огурцы свежие']).map(x => x.name);
   assert.ok(!home.some(n => /огурц/i.test(n)));
 });
