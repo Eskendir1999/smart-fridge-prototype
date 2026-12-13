@@ -1,5 +1,5 @@
 // Версия кэша: поднимайте при каждом деплое, чтобы старый app shell не залипал у пользователей.
-const CACHE_NAME = 'smart-fridge-meal-selection-20261111';
+const CACHE_NAME = 'smart-fridge-shell-v1';
 const APP_SHELL = [
   '/',
   '/manifest.json',
@@ -30,15 +30,13 @@ self.addEventListener('activate', (event) => {
 // с откатом на кэш офлайн. Запросы к Supabase/CDN/API не трогаем — им нужен реальный ответ.
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin || new URL(req.url).pathname.startsWith('/api/')) return;
+  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
 
   event.respondWith(
     fetch(req)
       .then((res) => {
-        if(res.ok && !/no-store/i.test(res.headers.get('Cache-Control') || '')){
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
-        }
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
         return res;
       })
       .catch(() => caches.match(req).then((cached) => cached || caches.match('/')))
