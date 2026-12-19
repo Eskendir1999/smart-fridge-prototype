@@ -56,5 +56,7 @@ fs.cpSync(path.join(srcDir, 'dinner'), path.join(distDir, 'dinner'), { recursive
 fs.mkdirSync(path.join(distDir, 'ux'), { recursive: true });
 fs.copyFileSync(path.join(srcDir, 'ux', 'core-flow.css'), path.join(distDir, 'ux', 'core-flow.css'));
 fs.copyFileSync(path.join(srcDir, 'ux', 'core-flow.js'), path.join(distDir, 'ux', 'core-flow.js'));
+fs.copyFileSync(path.join(srcDir, 'ux', 'device-layout.css'), path.join(distDir, 'ux', 'device-layout.css'));
+fs.copyFileSync(path.join(srcDir, 'ux', 'device-layout.js'), path.join(distDir, 'ux', 'device-layout.js'));
 
 console.log('Build complete ->', distDir);

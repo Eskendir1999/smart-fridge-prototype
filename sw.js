@@ -1,5 +1,5 @@
 // Версия кэша: поднимайте при каждом деплое, чтобы старый app shell не залипал у пользователей.
-const CACHE_NAME = 'smart-fridge-meal-selection-20261111';
+const CACHE_NAME = 'smart-fridge-device-layout-20261219';
 const APP_SHELL = [
   '/',
   '/manifest.json',
