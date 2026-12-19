@@ -9,7 +9,8 @@
     "test:http": "node tests/stock-http.cjs",
     "test:privacy-browser": "node tests/privacy-browser.cjs",
     "test:my-data-browser": "node tests/my-data-browser.cjs",
-    "test:dinner:http": "node tests/dinner-http.cjs"
+    "test:dinner:http": "node tests/dinner-http.cjs",
+    "test:device-browser": "node tests/device-layout-browser.cjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",

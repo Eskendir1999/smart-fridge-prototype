@@ -50,6 +50,9 @@ jobs:
       - run: npm run test:browser
         env:
           SF_EVIDENCE_DIR: ./test-evidence
+      - run: npm run test:device-browser
+        env:
+          SF_EVIDENCE_DIR: ./test-evidence/devices
       - name: Install pinned PostgREST for isolated HTTP checks
         shell: bash
         run: |
