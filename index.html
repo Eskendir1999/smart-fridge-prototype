@@ -758,6 +758,63 @@ img{ animation:imgFadeIn .25s ease; }
   .vision-stage{ max-width:520px; margin-left:auto; margin-right:auto; }
 }
 
+
+/* ===== Устройства: iPhone, складной iPhone, iPad 13" =====
+   iPhone и внешний экран складного (382–430 px): быстрое добавление на главном.
+   Складной раскрытый (669 px вертикально, 951 px горизонтально): меню недели рядом со списком покупок.
+   iPad 13" (1032 px вертикально, 1376 px горизонтально): план всей недели и крупный режим готовки. */
+.quick-actions{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:0.5rem; }
+.quick-act{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.25rem; min-height:64px; padding:0.5rem 0.25rem; border-radius:var(--radius-md); border:1px solid var(--line); background:var(--surface); box-shadow:var(--shadow); font-family:'Inter',sans-serif; font-size:0.8125rem; font-weight:600; color:var(--ink); cursor:pointer; transition:transform 100ms ease-out; }
+.quick-act .ic{ font-size:1.375rem; line-height:1; }
+.quick-act:active{ transform:scale(0.97); }
+.phone-quick{ padding-top:0; }
+.week-plan{ display:none; }
+.menu-side .alert-card, .menu-side .tip-card{ min-width:0; }
+@media (max-width:359px){ .quick-act{ font-size:0.75rem; } }
+@media (min-width:768px){ .phone-quick{ display:none; } }
+
+/* Складной раскрытый вертикально (без боковой панели) и всё, где у контента от ~670 px */
+@media (min-width:640px) and (max-width:767px), (min-width:900px){
+  .menu-split{ display:grid; grid-template-columns:minmax(0,1fr) minmax(15rem, 21rem); column-gap:1rem; align-items:start; }
+  .menu-side{ position:sticky; top:0.75rem; }
+  .menu-side .alert-card, .menu-side .tip-card{ margin-left:0; margin-right:1.25rem; }
+  .menu-side .missing-list{ max-height:calc(100dvh - 12rem); overflow-y:auto; }
+}
+@media (min-width:640px) and (max-width:767px){
+  .fridge-list{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); align-content:start; }
+}
+@media (min-width:900px){
+  .menu-side .alert-card, .menu-side .tip-card{ margin-right:2rem; }
+}
+
+/* iPad 13": план недели целиком и крупная готовка */
+@media (min-width:1024px){
+  .day-pills{ display:none; }
+  .week-plan{ display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:0.5rem; margin:0 2rem 1rem 2rem; }
+  .wp-day{ display:flex; flex-direction:column; align-items:stretch; gap:0.375rem; min-height:44px; padding:0.625rem 0.5rem; border-radius:var(--radius-md); border:1px solid var(--line); background:var(--surface); text-align:left; font-family:'Inter',sans-serif; color:var(--ink); cursor:pointer; transition:transform 100ms ease-out, border-color .2s; }
+  .wp-day:active{ transform:scale(0.97); }
+  .wp-day.active{ border-color:var(--fresh); box-shadow:0 0 0 3px var(--fresh-soft); }
+  .wp-h{ display:flex; align-items:center; gap:0.25rem; font-size:0.8125rem; font-weight:800; text-transform:capitalize; color:var(--fresh); }
+  .wp-h .dot{ width:6px; height:6px; border-radius:50%; background:var(--warn, #E0A030); }
+  .wp-slot{ display:flex; gap:0.25rem; font-size:0.75rem; line-height:1.3; color:var(--ink-soft); }
+  .wp-slot i{ font-style:normal; flex:none; }
+  .wp-slot span{ overflow:hidden; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; }
+
+  .cook-mode:not([hidden]){ display:grid; grid-template-columns:minmax(14rem, 20rem) minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto; column-gap:3rem; padding:calc(1.5rem + var(--safe-t)) 3rem calc(1.5rem + var(--safe-b)); }
+  .cook-top, .cook-bar, .cook-nav{ grid-column:1 / -1; }
+  .cook-title{ font-size:1.25rem; }
+  .cook-x{ width:3.25rem; height:3.25rem; font-size:1.25rem; }
+  .cook-n{ font-size:0.9375rem; }
+  .cook-bar{ margin-top:1.25rem; }
+  .cook-bar i{ height:6px; }
+  .cook-ings{ grid-column:1; grid-row:3; flex-direction:column; flex-wrap:nowrap; align-self:center; gap:0.5rem; margin:0; }
+  .cook-ings span{ font-size:1rem; padding:0.625rem 0.875rem; border-radius:var(--radius-sm); }
+  .cook-stage{ grid-column:2; grid-row:3; }
+  .cook-step{ font-size:clamp(2rem, 3.4vw, 3rem); line-height:1.3; }
+  .cook-step .num{ font-size:1rem; }
+  .cook-nav .secondary-btn, .cook-nav .primary-btn{ min-height:72px; font-size:1.1875rem; }
+}
+
 /* ===== Login gate ===== */
 .login-screen{ position:fixed; inset:0; z-index:300; background:linear-gradient(160deg,#1F2A24,#2E3E33); display:flex; align-items:center; justify-content:center; padding:calc(1.25rem + var(--safe-t)) 1.25rem calc(1.25rem + var(--safe-b)) 1.25rem; }
 .login-card{ width:100%; max-width:360px; background:var(--surface); border-radius:var(--radius-lg); padding:2rem 1.625rem; box-shadow:0 20px 50px rgba(0,0,0,0.35); }
@@ -904,6 +961,14 @@ img{ animation:imgFadeIn .25s ease; }
           <div><div class="num" id="sum-saved-pct">92%</div><div class="label">сохранено</div></div>
         </div>
         <div class="skeleton" style="height:4.875rem" id="summary-skel"></div>
+      </div>
+
+      <div class="section phone-quick" id="phone-quick" aria-label="Быстро добавить продукт">
+        <div class="quick-actions">
+          <button type="button" class="quick-act" data-nav="vision"><span class="ic" aria-hidden="true">📷</span>Камера</button>
+          <button type="button" class="quick-act" id="home-quick-list"><span class="ic" aria-hidden="true">🧾</span>Списком</button>
+          <button type="button" class="quick-act" id="home-quick-manual"><span class="ic" aria-hidden="true">✎</span>Вручную</button>
+        </div>
       </div>
 
       <div class="section">
@@ -1156,6 +1221,9 @@ img{ animation:imgFadeIn .25s ease; }
         <div class="section" style="padding-bottom:0">
           <div class="section-head"><h2>Меню на неделю</h2><button class="link" id="menu-shuffle-btn">🎲 Разнообразить</button></div>
         </div>
+        <div class="week-plan" id="week-plan" aria-label="План недели"></div>
+        <div class="menu-split">
+        <div class="menu-main">
         <div class="day-pills" id="day-pills"></div>
         <div class="variety-hint" id="variety-hint" style="display:none"></div>
         <div id="meals-container"></div>
@@ -1163,6 +1231,8 @@ img{ animation:imgFadeIn .25s ease; }
           <button type="button" class="link-btn" id="menu-reset-day-btn">Вернуть программу на этот день</button>
           <button type="button" class="link-btn" id="menu-reset-all-btn">Сбросить все замены</button>
         </div>
+        </div>
+        <div class="menu-side">
         <div class="alert-card" id="missing-alert">
           <div class="alert-head">
             <div class="ic">⚠️</div>
@@ -1181,6 +1251,8 @@ img{ animation:imgFadeIn .25s ease; }
             <div class="who" id="tip-who">Подсказано человеком</div>
           </div>
           <button id="tip-close-btn" aria-label="Закрыть совет" style="flex-shrink:0; background:none; border:none; font-size:0.9375rem; color:var(--muted); align-self:flex-start; min-height:24px; min-width:24px;">✕</button>
+        </div>
+        </div>
         </div>
       </div>
 
@@ -3388,6 +3460,14 @@ document.getElementById('manual-add-open-btn').addEventListener('click', ()=>{
   populateManualChecklist();
   openSheet(manualSheet);
 });
+// Быстрое добавление с главного экрана телефона.
+document.getElementById('home-quick-manual').addEventListener('click', ()=>{
+  populateManualChecklist();
+  openSheet(manualSheet);
+});
+document.getElementById('home-quick-list').addEventListener('click', ()=>{
+  if(globalThis.sfQuickAdd) globalThis.sfQuickAdd.open();
+});
 document.getElementById('manual-dest-fridge').addEventListener('click', ()=>{
   document.getElementById('manual-dest-fridge').classList.add('active');
   document.getElementById('manual-dest-freezer').classList.remove('active');
@@ -3787,6 +3867,7 @@ function renderDay(d){
   container.innerHTML = day.slots.map(entry => mealCardHtml(entry, ratio, profile, names)).join('');
   openIds.forEach(id => { const el = document.getElementById(id); if(el) el.classList.add('open'); });
   renderDayPills(week);
+  renderWeekPlan(week);
   renderVarietyHint(week, d);
   const hasChoices = Object.keys(mealChoices).length > 0;
   document.getElementById('menu-actions').style.display = hasChoices ? 'flex' : 'none';
@@ -3797,6 +3878,23 @@ document.getElementById('meals-container').addEventListener('click', (e)=>{
   if(swapBtn){ openSwapSheet(daySelected, swapBtn.dataset.swap); return; }
   const head = e.target.closest('[data-toggle]');
   if(head) document.getElementById(head.dataset.toggle).classList.toggle('open');
+});
+
+// План недели на большом экране (iPad): все 7 дней сразу, нажатие открывает день.
+// Строки — названия блюд из кода (DISHES), пользовательских данных нет.
+function renderWeekPlan(week){
+  const wrap = document.getElementById('week-plan');
+  if(!wrap || !week) return;
+  wrap.innerHTML = week.map(w => `<button type="button" class="wp-day ${w.d===daySelected?'active':''}" data-day="${w.d}" aria-pressed="${w.d===daySelected}">
+    <span class="wp-h">${dayPillLabel(w.d)}${w.slots.some(x => x.swapped)?'<span class="dot" aria-label="есть замены"></span>':''}</span>
+    ${w.slots.map(x => `<span class="wp-slot"><i aria-hidden="true">${SLOT_META[x.slot].icon}</i><span>${escapeHtml(x.dish ? x.dish.title : '')}</span></span>`).join('')}
+  </button>`).join('');
+}
+document.getElementById('week-plan').addEventListener('click', (e)=>{
+  const btn = e.target.closest('[data-day]');
+  if(!btn) return;
+  daySelected = parseInt(btn.dataset.day);
+  renderDay(daySelected);
 });
 
 // Пилюли дней: точка — в этот день есть замены.
