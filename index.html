@@ -921,7 +921,7 @@ img{ animation:imgFadeIn .25s ease; }
         <div class="skeleton" style="height:4.875rem" id="summary-skel"></div>
       </div>
 
-      <div class="section" id="expiring-section">
+      <div class="section">
         <div class="section-head"><h2>Скоро истекает</h2><button class="link" data-nav="fridge">Все</button></div>
         <div class="hscroll-wrap">
         <div class="hscroll" id="expiring-row">
@@ -2216,7 +2216,8 @@ function setLoadState(state){
     el.innerHTML = failed ? errorBoxHtml('Не удалось загрузить продукты', 'data')
       : state === 'stale' ? '<div class="stale-strip"><span>Нет связи с сервером. Последние изменения могли не сохраниться.</span><button type="button" data-retry="data">Повторить</button></div>' : '';
   });
-  ['summary-section','expiring-section','fridge-list','cart-summary','cart-list'].forEach(id => { document.getElementById(id).hidden = failed; });
+  ['summary-section','fridge-list','cart-summary','cart-list'].forEach(id => { document.getElementById(id).hidden = failed; });
+  document.getElementById('expiring-row').closest('.section').hidden = failed;
   if(failed) document.getElementById('cart-empty').style.display = 'none';
 }
 window.addEventListener('online', () => { if(loadState === 'error' || loadState === 'stale') loadUserData(); });
