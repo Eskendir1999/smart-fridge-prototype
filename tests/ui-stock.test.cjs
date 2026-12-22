@@ -10,11 +10,11 @@ function stockSandbox({ error = null, signedIn = true } = {}){
   const c = vm.createContext({
     currentUserId: signedIn ? 'u1' : null, currentHouseholdId: signedIn ? 'h1' : null,
     crypto: { randomUUID: () => 'op-' + (++n) },
-    showToast: (msg, isError = false) => toasts.push({ msg, isError }),
-    loadUserData: async () => { reloads++; },
+    showToast: (msg, isError = false, retry = null) => toasts.push(retry ? { msg, isError, retry } : { msg, isError }),
+    loadState: 'ready', loadUserData: async () => { reloads++; return true; },
     sb: { rpc: async (name, args) => { calls.push({ name, args }); return typeof error === 'function' ? error(args) : { data: { fridge_items: [], cart_items: [] }, error }; } },
   });
-  vm.runInContext(fn('stockOp'), c);
+  vm.runInContext(['isNetworkError', 'stockOp', 'toastWhenSaved', 'notSavedYet', 'rowFrom', 'expectedOf', 'dbUpdateItem', 'dbLogFoodEvent'].map(fn).join('\n'), c);
   return { c, calls, toasts, reloads: () => reloads, run: code => vm.runInContext(code, c) };
 }
 
@@ -46,6 +46,39 @@ test('saving stock: a server refusal shows an error, reloads the list and does n
   assert.equal(await s.run("stockOp('edit', {id:'p1', qty_num:0})"), null);
   assert.equal(s.reloads(), 1);
   assert.deepEqual(s.toasts, [{ msg: 'Не удалось сохранить — обновляю список', isError: true }]);
+});
+
+test('saving stock: without a connection it says so, and «Повторить» repeats the same operation', async () => {
+  let offline = true;
+  const s = stockSandbox({ error: () => offline ? { data: null, error: { message: 'TypeError: Failed to fetch' } } : { data: {}, error: null } });
+  assert.equal(await s.run("stockOp('used', {id:'p1'})"), null);
+  assert.equal(s.toasts.length, 1);
+  assert.match(s.toasts[0].msg, /Нет связи.*не сохранено/);
+  offline = false;
+  await s.toasts[0].retry();
+  assert.deepEqual(s.calls.map(x => x.args.op_id), ['op-1', 'op-1']);
+  assert.equal(s.toasts.at(-1).msg, 'Сохранено');
+});
+
+test('«Сохранено» appears only when every write succeeded', async () => {
+  const s = stockSandbox();
+  assert.equal(await s.run("toastWhenSaved([Promise.resolve({}), Promise.resolve({})], 'Добавлено: 2')"), true);
+  assert.deepEqual(s.toasts, [{ msg: 'Добавлено: 2', isError: false }]);
+  s.toasts.length = 0;
+  assert.equal(await s.run("toastWhenSaved([Promise.resolve({}), Promise.resolve(null)], 'Добавлено: 2')"), false);
+  assert.equal(s.toasts.length, 1);
+  assert.match(s.toasts[0].msg, /^Сохранено 1 из 2/); assert.equal(s.toasts[0].isError, true);
+  s.toasts.length = 0;
+  assert.equal(await s.run("toastWhenSaved([Promise.resolve(null)], 'Сохранено')"), false);
+  assert.equal(s.toasts.length, 0, 'stockOp has already shown the reason');
+});
+
+test('a product the server does not know is not reported as changed', async () => {
+  const s = stockSandbox();
+  assert.equal(await s.run("dbUpdateItem({name:'Молоко'})"), null);
+  assert.equal(await s.run("dbLogFoodEvent({name:'Молоко'}, 'used')"), null);
+  assert.equal(s.calls.length, 0);
+  assert.equal(s.toasts.length, 2); assert.ok(s.toasts.every(t => t.isError));
 });
 
 function undoSandbox({ failUndo = false } = {}){

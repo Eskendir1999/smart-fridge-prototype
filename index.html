@@ -224,6 +224,7 @@ img{ animation:imgFadeIn .25s ease; }
 /* Состояния «не загрузилось», «пусто», «данные могли устареть» */
 .state-box{ grid-column:1/-1; display:flex; flex-direction:column; align-items:center; gap:0.375rem; text-align:center; padding:2rem 1.25rem; color:var(--ink-soft); font-size:0.8438rem; line-height:1.5; }
 .fridge-list[hidden], .summary-card[hidden]{ display:none; }
+.family-tile.busy{ opacity:0.55; pointer-events:none; }
 .state-box .ic{ font-size:2.25rem; line-height:1.2; }
 .state-box b{ color:var(--ink); font-size:1rem; }
 .state-box .secondary-btn, .state-box .primary-btn{ width:auto; min-width:12rem; padding:0 1.25rem; margin-top:0.625rem; }
@@ -2156,7 +2157,7 @@ function renderExpiringRow(){
       <div class="p-name">${p.name}</div>
       <div class="p-days" style="color:${color}">${expiryLabel(days)}</div>
     </div>`;
-  }).join('') : `<div style="font-size:0.7812rem; color:var(--muted); padding:0.5rem 0.25rem">Ничего не истекает в ближайшие дни</div>`;
+  }).join('') : `<div style="font-size:0.7812rem; color:var(--muted); padding:0.5rem 0.25rem">${fridgeData.length ? 'Ничего не истекает в ближайшие дни' : 'Пока нет продуктов'}</div>`;
   document.getElementById('sum-expiring').textContent = soon.length;
 }
 
@@ -2184,17 +2185,23 @@ function isNetworkError(e){
   if(e.name === 'AuthRetryableFetchError' || e.name === 'AbortError' || status >= 500) return true;
   return /failed to fetch|fetch failed|load failed|networkerror|network request failed|abort/i.test(String(e.message || e));
 }
+function failText(e, text){ return isNetworkError(e) ? 'Нет связи с сервером. ' + text : text; }
 function stateBoxHtml(icon, title, text, button){
   return `<div class="state-box"><div class="ic" aria-hidden="true">${icon}</div><b>${title}</b><span>${text}</span>${button || ''}</div>`;
 }
 function errorBoxHtml(title, retry){
-  return stateBoxHtml('📡', title, 'Проверьте интернет и попробуйте ещё раз. Ваши данные на месте.',
+  return stateBoxHtml('📡', title, 'Нет связи или сервер временно не отвечает. Ваши данные на месте, попробуйте ещё раз.',
     `<button type="button" class="secondary-btn" data-retry="${retry}">Повторить</button>`);
 }
 // Что повторяет кнопка [data-retry]. Функции объявлены ниже, поэтому обёрнуты.
 const RETRY = {
   data: () => loadUserData(),
+  profiles: () => loadFamilyProfiles(),
+  foodlog: () => renderFoodLog(),
+  dietitian: () => loadDietitianScreen(),
+  family: () => renderFamily(),
 };
+document.addEventListener('click', e => { if(e.target.closest('[data-open-add]')) openSheet(addSheet); });
 document.addEventListener('click', async e => {
   const btn = e.target.closest('[data-retry]');
   if(!btn || btn.disabled || !Object.hasOwn(RETRY, btn.dataset.retry)) return;
@@ -2207,7 +2214,7 @@ function setLoadState(state){
   const failed = state === 'error';
   document.querySelectorAll('[data-load-notice]').forEach(el => {
     el.innerHTML = failed ? errorBoxHtml('Не удалось загрузить продукты', 'data')
-      : state === 'stale' ? '<div class="stale-strip"><span>Нет связи с сервером. Список мог устареть.</span><button type="button" data-retry="data">Повторить</button></div>' : '';
+      : state === 'stale' ? '<div class="stale-strip"><span>Нет связи с сервером. Последние изменения могли не сохраниться.</span><button type="button" data-retry="data">Повторить</button></div>' : '';
   });
   ['summary-section','expiring-section','fridge-list','cart-summary','cart-list'].forEach(id => { document.getElementById(id).hidden = failed; });
   if(failed) document.getElementById('cart-empty').style.display = 'none';
@@ -2218,6 +2225,13 @@ function renderFridgeList(compartment){
   if(!userDataLoaded) return; // до загрузки остаются серые заглушки
   const list = document.getElementById('fridge-list');
   const data = compartment === 'freezer' ? freezerData : fridgeData;
+  if(!data.length){
+    const add = '<button type="button" class="primary-btn" data-open-add>Добавить продукт</button>';
+    list.innerHTML = compartment === 'freezer'
+      ? stateBoxHtml('🧊', 'В морозилке пусто', 'Добавьте заморозку, и она появится в подсказках «Что приготовить».', add)
+      : stateBoxHtml('🥬', 'В холодильнике пусто', 'Добавьте первый продукт: можно списком, по штрихкоду или фото.', add);
+    return;
+  }
   list.innerHTML = data.map((p, idx) => {
     const days = daysUntil(p.expiresOn);
     const status = compartment === 'freezer' ? 'frost' : computeFreshStatus(days);
@@ -2465,8 +2479,7 @@ function openRecipe(id){
   showScreen('recipe-detail', false);
 }
 function ckAddToCart(names){
-  let added = 0;
-  names.forEach(n => { if(addMissingToCart(n)) added++; });
+  const added = names.map(n => addMissingToCart(n)).filter(Boolean);
   if(typeof renderCart === 'function') renderCart();
   if(typeof updateCartBadge === 'function') updateCartBadge();
   return added;
@@ -2476,14 +2489,16 @@ document.getElementById('ck-por-plus').addEventListener('click', () => { if(ck.p
 document.getElementById('recipe-ingredients').addEventListener('click', e => {
   const b = e.target.closest('[data-ck-add]'); if(!b || !ck.cur) return;
   const x = ck.cur.m.ings[Number(b.dataset.ckAdd)];
-  if(x && ckAddToCart([x.i.name])) showToast(`«${x.i.name}» — в корзине`);
+  const added = x ? ckAddToCart([x.i.name]) : [];
+  if(added.length) toastWhenSaved(added, `«${x.i.name}» — в корзине`);
   ckRenderRecipe();
 });
 document.getElementById('ck-buy-missing').addEventListener('click', () => {
   if(!ck.cur) return;
   const names = ck.cur.m.ings.filter(x => !x.base && !x.found).map(x => x.i.name);
-  const n = ckAddToCart(names);
-  showToast(n ? `В корзину: ${n} ${plural3(n, ['продукт','продукта','продуктов'])}` : 'Всё уже в корзине');
+  const added = ckAddToCart(names), n = added.length;
+  if(n) toastWhenSaved(added, `В корзину: ${n} ${plural3(n, ['продукт','продукта','продуктов'])}`);
+  else showToast('Всё уже в корзине');
   ckRenderRecipe();
 });
 
@@ -2602,7 +2617,7 @@ document.getElementById('cd-confirm').addEventListener('click', async () => {
     done.push(res);
   }
   closeSheet();
-  try{ await loadUserData(); }catch(e){}
+  await loadUserData();
   renderRecipesList();
   if(ck.cur) ckRenderRecipe();
   if(done.length) offerUndo(`Списано: ${done.length} ${plural3(done.length, ['продукт','продукта','продуктов'])}`, Promise.resolve(done));
@@ -2826,13 +2841,13 @@ document.getElementById('save-custom-dish-btn').addEventListener('click', ()=>{
   const checked = Array.from(document.querySelectorAll('#custom-dish-ingredients input[type=checkbox]:checked'))
     .map(cb => parseInt(cb.dataset.idx))
     .sort((a,b)=>b-a); // remove from the end first, indices stay valid
-  checked.forEach(idx => {
+  const pending = checked.map(idx => {
     const [removed] = fridgeData.splice(idx, 1);
     dbDeleteItem(removed);
     // Продукт ушёл в готовку до истечения срока — считается так же, как ручное «Использовано»
     const kg = estimateKg(removed);
     usedCount++; usedWeightKg += kg;
-    dbLogFoodEvent(removed, 'used', kg);
+    return dbLogFoodEvent(removed, 'used', kg);
   });
   if(checked.length) dbSaveStats();
   nameInput.value = '';
@@ -2841,7 +2856,7 @@ document.getElementById('save-custom-dish-btn').addEventListener('click', ()=>{
   updateSummary();
   renderMissingAlert();
   const spentMsg = checked.length ? `, списано продуктов: ${checked.length}` : '';
-  showToast(`«${dishName}» добавлено${spentMsg}`);
+  toastWhenSaved(pending, `«${dishName}» добавлено${spentMsg}`);
 });
 
 /* ===================== TOAST ===================== */
@@ -2898,6 +2913,7 @@ document.getElementById('save-edit-btn').addEventListener('click', ()=>{
   p.location = document.getElementById('edit-location').value;
   p.expiresOn = document.getElementById('edit-exp').value || p.expiresOn;
 
+  let saving;
   // "Морозилка" как место хранения означает реальный переезд в другую вкладку/compartment,
   // а не просто текстовую метку — иначе карточка товара показывала бы противоречивое
   // "Холодильник · Морозилка" одновременно.
@@ -2906,17 +2922,17 @@ document.getElementById('save-edit-btn').addEventListener('click', ()=>{
     arr.splice(currentProduct.idx, 1);
     const targetArr = getArr(newCompartment);
     targetArr.push(p);
-    dbUpdateItem(p, newCompartment);
+    saving = dbUpdateItem(p, newCompartment);
     currentProduct = {list:newCompartment, idx: targetArr.length-1};
   } else {
-    dbUpdateItem(p);
+    saving = dbUpdateItem(p);
   }
 
   updateSummary();
   renderFridgeList(currentCompartment);
   renderMissingAlert();
   renderSuggestRow();
-  showToast('Сохранено');
+  toastWhenSaved([saving], 'Сохранено');
   history.pop();
   openProduct(currentProduct.list, currentProduct.idx, {push:false});
 });
@@ -3379,7 +3395,7 @@ async function onBarcodeDetected(code){
   document.getElementById('barcode-stage').innerHTML = `<div class="vision-state"><div class="ic">🔎</div><h3>Ищем товар…</h3><p>Штрихкод: ${code}</p></div>`;
   try{
     const res = await fetch(`/api/off-lookup?barcode=${encodeURIComponent(code)}`);
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     history.pop();
     showScreen('vision', false);
     visionResult.classList.add('show');
@@ -3413,7 +3429,9 @@ async function onBarcodeDetected(code){
       setDest(entry ? entry.compartment : 'fridge');
     } else {
       document.getElementById('vr-name-input').value = '';
-      document.getElementById('vr-conf').textContent = `Товар со штрихкодом ${code} не найден в базе — впишите название сами`;
+      document.getElementById('vr-conf').textContent = res.ok
+        ? `Товар со штрихкодом ${code} не найден в базе — впишите название сами`
+        : 'База товаров сейчас не отвечает — впишите название сами';
       document.getElementById('vr-thumb').textContent = '📦';
       document.getElementById('vr-qty-num').value = 1;
       document.getElementById('vr-qty-unit').value = 'шт';
@@ -3422,7 +3440,7 @@ async function onBarcodeDetected(code){
   }catch(err){
     history.pop();
     showScreen('vision', false);
-    showToast('Не удалось получить данные о товаре', true);
+    showToast('Нет связи с базой товаров. Добавьте продукт вручную.', true);
   }
 }
 
@@ -3461,20 +3479,20 @@ document.getElementById('manual-add-confirm-btn').addEventListener('click', ()=>
   if(checked.length === 0){ showToast('Отметьте хотя бы один продукт', true); return; }
   const toFreezer = document.getElementById('manual-dest-freezer').classList.contains('active');
   const target = toFreezer ? freezerData : fridgeData;
-  checked.forEach(entry => {
+  const pending = checked.map(entry => {
     const newItem = {
       name:entry.name, emoji:entry.emoji, qtyNum:entry.defaultQty, unit:entry.unit,
       location: toFreezer ? 'Морозилка' : 'Средняя полка',
       expiresOn: isoDate(addDays(TODAY, toFreezer ? Math.max(entry.shelfDays,60) : entry.shelfDays))
     };
     target.push(newItem);
-    dbInsertItem(newItem, toFreezer?'freezer':'fridge');
+    return dbInsertItem(newItem, toFreezer?'freezer':'fridge');
   });
   closeSheet();
   renderFridgeList(currentCompartment);
   updateSummary();
   renderMissingAlert();
-  showToast(`Добавлено: ${checked.length} ${checked.length===1?'продукт':'продуктов'} в ${toFreezer?'морозилку':'холодильник'}`);
+  toastWhenSaved(pending, `Добавлено: ${checked.length} ${plural3(checked.length, ['продукт','продукта','продуктов'])} в ${toFreezer?'морозилку':'холодильник'}`);
 });
 document.getElementById('manual-custom-add-btn').addEventListener('click', ()=>{
   const nameInput = document.getElementById('manual-custom-name');
@@ -3713,7 +3731,13 @@ async function saveMealChoices(){
   try { localStorage.setItem(mealChoicesKey(profile.id), JSON.stringify(mealChoices)); } catch(e){}
   profile.meal_choices = {...mealChoices, _exclude: profileWords(profile)};
   if(dietColumnsMissing || !sb) return;
-  await profileWrite('update_profile', profile.id, {meal_choices: {...mealChoices, _exclude: profileWords(profile)}});
+  const fields = {meal_choices: {...mealChoices, _exclude: profileWords(profile)}};
+  const save = async () => {
+    const { error } = await profileWrite('update_profile', profile.id, fields);
+    if(error) showToast(failText(error, 'Меню не сохранено.'), true, async () => { if(await save()) showToast('Меню сохранено'); });
+    return !error;
+  };
+  await save();
 }
 
 function daySlots(d, profile){
@@ -4139,9 +4163,11 @@ async function profileWrite(action, profileId, fields){
   return sb.rpc('sf_profile_write', {action, target_profile: profileId, fields});
 }
 
+let familyLoad = 'loading';
 async function loadFamilyProfiles(){
   if(!currentHouseholdId) return;
   const { data, error } = await sb.from('family_profiles').select('*').eq('household_id', currentHouseholdId).order('created_at');
+  familyLoad = error ? 'error' : 'ready';
   if(!error && data){
     familyProfiles = data;
     // колонки режима питания появляются после supabase-diet-mode-migration.sql
@@ -4163,7 +4189,14 @@ function familyTileHtml(p){
 }
 function renderFamilyGrid(){
   const grid = document.getElementById('family-grid');
-  grid.innerHTML = familyProfiles.map(familyTileHtml).join('') + `
+  // Пока профили не пришли, «Добавить» не показываем: иначе легко завести второй такой же профиль.
+  if(!familyProfiles.length && familyLoad !== 'ready'){
+    grid.innerHTML = familyLoad === 'error' ? errorBoxHtml('Не удалось загрузить профили', 'profiles')
+      : '<div class="skeleton sk-row"></div><div class="skeleton sk-row"></div>';
+    return;
+  }
+  const intro = familyProfiles.length ? '' : stateBoxHtml('🥗', 'Профилей пока нет', 'Добавьте себя: рассчитаем калории и соберём меню на неделю.');
+  grid.innerHTML = intro + familyProfiles.map(familyTileHtml).join('') + `
     <button type="button" class="family-tile-add" id="family-add-tile">
       <div class="plus">+</div>
       <div class="lbl">Добавить члена семьи</div>
@@ -4179,7 +4212,13 @@ async function openFamilyMember(profileId){
   const profile = getCurrentProfile();
   if(!profile) return;
 
-  const { data } = await sb.from('family_measurements').select('*').eq('profile_id', profileId).order('log_date');
+  const tile = document.querySelector(`#family-grid [data-profile="${CSS.escape(profileId)}"]`);
+  tile?.classList.add('busy'); // библиотека сама повторяет запрос несколько секунд: видно, что нажатие принято
+  const { data, error } = await sb.from('family_measurements').select('*').eq('profile_id', profileId).order('log_date');
+  tile?.classList.remove('busy');
+  if(currentProfileId !== profileId) return; // пока грузилось, открыли другой профиль
+  // Без замеров экран показал бы стартовый вес как текущий, поэтому не открываем его.
+  if(error){ showToast(failText(error, 'Не удалось открыть профиль.'), true, () => openFamilyMember(profileId)); return; }
   currentProfileMeasurements = data || [];
   measurementHistory = currentProfileMeasurements.map(r => ({date:r.log_date, weight:Number(r.weight), neck:Number(r.neck), chest:Number(r.chest), belly:Number(r.belly), hips:Number(r.hips)}));
 
@@ -4352,7 +4391,7 @@ document.getElementById('ff-save-btn').addEventListener('click', async ()=>{
   };
   if(editingProfileId){
     const { data, error } = await profileWrite('update_profile', editingProfileId, {...payload, ...dietPayload});
-    if(error || !['updated','saved'].includes(data?.status)){ showToast('Не удалось сохранить профиль'); return; }
+    if(error || !['updated','saved'].includes(data?.status)){ showToast(failText(error, 'Профиль не сохранён.'), true); return; }
     saveDietLocal(editingProfileId, dietPayload);
     await loadFamilyProfiles();
     showToast('Профиль обновлён');
@@ -4363,12 +4402,13 @@ document.getElementById('ff-save-btn').addEventListener('click', async ()=>{
     pendingNewProfileId = pendingNewProfileId || crypto.randomUUID();
     const id = pendingNewProfileId;
     const { data, error } = await profileWrite('create_profile', id, {...payload, ...dietPayload});
-    if(error || !data || !['created','exists','saved'].includes(data.status)){ showToast('Не удалось сохранить профиль'); return; }
+    if(error || !data || !['created','exists','saved'].includes(data.status)){ showToast(failText(error, 'Профиль не сохранён.'), true); return; }
     pendingNewProfileId = null;
     saveDietLocal(id, dietPayload);
-    await profileWrite('upsert_measurement', id, {log_date: isoDate(TODAY), weight});
+    const { error: weightError } = await profileWrite('upsert_measurement', id, {log_date: isoDate(TODAY), weight});
     await loadFamilyProfiles();
-    showToast(`Профиль «${name}» добавлен`);
+    if(weightError) showToast(`Профиль «${name}» добавлен, но вес не записан. Запишите его в профиле.`, true);
+    else showToast(`Профиль «${name}» добавлен`);
     history.pop();
     openFamilyMember(id);
   }
@@ -4427,15 +4467,16 @@ document.getElementById('dp-confirm-btn').addEventListener('click', async ()=>{
 });
 
 /* ===================== WEEKLY MISSING-INGREDIENTS ALERT ===================== */
+// null — уже в корзине, иначе результат сохранения (его показывает toastWhenSaved).
 function addMissingToCart(name){
   const already = cartData.some(c => c.name === name);
   if(!already){
     const entry = findCatalog(name);
     const newCartItem = {name, emoji: entry ? entry.emoji : '🛒', qtyNum: entry?entry.defaultQty:1, unit: entry?entry.unit:'шт', note:'нужно докупить'};
     cartData.push(newCartItem);
-    dbInsertCart(newCartItem);
+    return dbInsertCart(newCartItem);
   }
-  return !already;
+  return null;
 }
 // Что нужно на неделю по текущему меню (с заменами), а не по фиксированному списку.
 function weekRequiredItems(){
@@ -4481,7 +4522,7 @@ function renderMissingAlert(){
       const name = btn.dataset.addShopping;
       const added = addMissingToCart(name);
       renderCart();
-      showToast(added ? `«${name}» добавлено в корзину` : `«${name}» уже в корзине`);
+      if(added) toastWhenSaved([added], `«${name}» добавлено в корзину`); else showToast(`«${name}» уже в корзине`);
     });
   });
   renderLowStock(missing);
@@ -4503,12 +4544,10 @@ function renderLowStock(missing){
 }
 document.getElementById('low-stock-cart-btn').addEventListener('click', ()=>{
   if(!lastLowStockMissing.length) return;
-  let addedCount = 0;
-  lastLowStockMissing.forEach(m => { if(addMissingToCart(m.name)) addedCount++; });
+  const added = lastLowStockMissing.map(m => addMissingToCart(m.name)).filter(Boolean);
   renderCart();
-  showToast(addedCount
-    ? `Добавлено в корзину: ${addedCount}`
-    : 'Всё это уже в корзине');
+  if(added.length) toastWhenSaved(added, `Добавлено в корзину: ${added.length}`);
+  else showToast('Всё это уже в корзине');
 });
 
 /* ===================== CART ===================== */
@@ -4687,16 +4726,32 @@ document.getElementById('mark-measured-btn').addEventListener('click', ()=>{
   showToast(`Отмечено. Следующее напоминание через ${FULL_REMINDER_DAYS} дней`);
 });
 
-// Сохраняет одну запись в measurementHistory (сливая с уже существующей записью
-// за эту дату, а не затирая её целиком) и в БД — upsert пропускает undefined-поля,
+// Добавляет сохранённую запись в measurementHistory (сливая с уже существующей записью
+// за эту дату, а не затирая её целиком). В БД upsert пропускает undefined-поля,
 // так что запись только веса не обнулит ранее сохранённые шею/грудь/живот/бёдра
 // за тот же день, и наоборот.
 function mergeMeasurementEntry(partial){
   const existingIdx = measurementHistory.findIndex(m => m.date === partial.date);
   const merged = existingIdx >= 0 ? {...measurementHistory[existingIdx], ...partial} : partial;
   if(existingIdx >= 0) measurementHistory[existingIdx] = merged; else measurementHistory.push(merged);
-  dbSaveMeasurement(partial);
   return merged;
+}
+// Сначала запись на сервере, потом экран и поздравление.
+async function saveTodayMeasurement(entry, isFull, btnId, profileId = currentProfileId){
+  const btn = document.getElementById(btnId);
+  if(btn.disabled) return;
+  btn.disabled = true;
+  try{ await dbSaveMeasurement(entry, profileId); }
+  catch(e){
+    showToast(failText(e, isFull ? 'Замеры не сохранены.' : 'Вес не сохранён.'), true, () => saveTodayMeasurement(entry, isFull, btnId, profileId));
+    return;
+  }finally{ btn.disabled = false; }
+  if(currentProfileId !== profileId){ showToast('Сохранено'); return; }
+  const merged = mergeMeasurementEntry(entry);
+  renderMemberTrend();
+  renderReminders();
+  queueNativeSync();
+  showToast(congratsMessage(merged.weight, isFull));
 }
 function congratsMessage(weight, isFullMeasurement){
   // measurementHistory already includes today's just-saved entry at this point
@@ -4724,11 +4779,7 @@ document.getElementById('toggle-measurements-btn').addEventListener('click', ()=
 document.getElementById('save-weight-btn').addEventListener('click', ()=>{
   const weight = parseFloat(document.getElementById('val-weight').value);
   if(isNaN(weight)){ showToast('Укажите вес'); return; }
-  const merged = mergeMeasurementEntry({ date: isoDate(TODAY), weight });
-  renderMemberTrend();
-  renderReminders();
-  queueNativeSync();
-  showToast(congratsMessage(merged.weight, false));
+  saveTodayMeasurement({ date: isoDate(TODAY), weight }, false, 'save-weight-btn');
 });
 document.getElementById('save-measurement-btn').addEventListener('click', ()=>{
   const entry = {
@@ -4739,11 +4790,8 @@ document.getElementById('save-measurement-btn').addEventListener('click', ()=>{
     belly: parseFloat(document.getElementById('slider-belly').value),
     hips: parseFloat(document.getElementById('slider-hips').value),
   };
-  const merged = mergeMeasurementEntry(entry);
-  renderMemberTrend();
-  renderReminders();
-  queueNativeSync();
-  showToast(congratsMessage(merged.weight, true));
+  if(isNaN(entry.weight)){ showToast('Укажите вес', true); return; }
+  saveTodayMeasurement(entry, true, 'save-measurement-btn');
 });
 function fmtKg(n){ return n.toFixed(1).replace('.0','').replace('.', ','); }
 
@@ -4875,20 +4923,27 @@ document.getElementById('ms-save-btn').addEventListener('click', async ()=>{
     if(!isNaN(v)) partial[k] = v;
   });
 
-  // Дату в форме поменяли на другую (перенос записи) — старую строку удаляем,
-  // чтобы не остались задвоенные/осиротевшие данные под прежней датой.
+  const fields = {log_date: date, weight: partial.weight};
+  for(const k of ['neck','chest','belly','hips']) if(partial[k] != null) fields[k] = partial[k];
+  const btn = document.getElementById('ms-save-btn');
+  btn.disabled = true;
+  const { error: saveError } = await profileWrite('upsert_measurement', currentProfileId, fields);
+  btn.disabled = false;
+  if(saveError){ showToast(failText(saveError, 'Замер не сохранён.'), true); return; }
+  const existingIdx = measurementHistory.findIndex(m => m.date === date);
+  if(existingIdx >= 0) measurementHistory[existingIdx] = partial; else measurementHistory.push(partial);
+  // Дату в форме поменяли (перенос записи) — старую строку удаляем только после того,
+  // как новая сохранилась, иначе при сбое замер пропал бы совсем.
   if(editingMeasurementDate && editingMeasurementDate !== date){
-    await profileWrite('delete_measurement', currentProfileId, {log_date: editingMeasurementDate});
+    const { error: moveError } = await profileWrite('delete_measurement', currentProfileId, {log_date: editingMeasurementDate});
+    if(moveError){
+      closeSheet(); renderHistory(); renderMemberTrend(); renderReminders();
+      showToast(`Новая дата сохранена, а запись за ${formatRuDate(editingMeasurementDate)} удалить не вышло. Удалите её вручную.`, true);
+      return;
+    }
     const oldIdx = measurementHistory.findIndex(m => m.date === editingMeasurementDate);
     if(oldIdx >= 0) measurementHistory.splice(oldIdx, 1);
   }
-
-  const existingIdx = measurementHistory.findIndex(m => m.date === date);
-  if(existingIdx >= 0) measurementHistory[existingIdx] = partial; else measurementHistory.push(partial);
-  const fields = {log_date: date, weight: partial.weight};
-  for(const k of ['neck','chest','belly','hips']) if(partial[k] != null) fields[k] = partial[k];
-  const { error: saveError } = await profileWrite('upsert_measurement', currentProfileId, fields);
-  if(saveError){ showToast('Не удалось сохранить замер', true); return; }
   closeSheet();
   renderHistory();
   renderMemberTrend();
@@ -4898,7 +4953,8 @@ document.getElementById('ms-save-btn').addEventListener('click', async ()=>{
 });
 document.getElementById('ms-delete-btn').addEventListener('click', async ()=>{
   if(!editingMeasurementDate) return;
-  await profileWrite('delete_measurement', currentProfileId, {log_date: editingMeasurementDate});
+  const { error } = await profileWrite('delete_measurement', currentProfileId, {log_date: editingMeasurementDate});
+  if(error){ showToast(failText(error, 'Запись не удалена.'), true); return; }
   const idx = measurementHistory.findIndex(m => m.date === editingMeasurementDate);
   if(idx >= 0) measurementHistory.splice(idx, 1);
   closeSheet();
@@ -4955,16 +5011,18 @@ function foodLogDayLabel(iso){
 }
 async function renderFoodLog(){
   const listEl = document.getElementById('food-log-list');
-  listEl.innerHTML = `<div style="font-size:0.7812rem; color:var(--muted)">Загрузка…</div>`;
-  if(!currentHouseholdId){ listEl.innerHTML = `<div style="font-size:0.7812rem; color:var(--muted)">Журнал пуст</div>`; return; }
-  const { data, error } = await sb.from('food_events').select('*').eq('household_id', currentHouseholdId).order('created_at', {ascending:false}).limit(100);
-  const usedN = (data||[]).filter(e=>e.action==='used').length;
-  const wastedN = (data||[]).filter(e=>e.action==='wasted').length;
-  const kg = (data||[]).filter(e=>e.action==='used').reduce((s,e)=>s+(Number(e.qty_kg)||0),0);
-  document.getElementById('foodlog-used-num').textContent = usedN;
-  document.getElementById('foodlog-wasted-num').textContent = wastedN;
-  document.getElementById('foodlog-kg-num').textContent = kg.toFixed(1).replace('.0','').replace('.',',');
-  if(error || !data || !data.length){ listEl.innerHTML = `<div style="font-size:0.7812rem; color:var(--muted)">Пока ничего не отмечено — используйте кнопки «Использовано»/«Выброшено» на карточке продукта.</div>`; return; }
+  const nums = ['foodlog-used-num','foodlog-wasted-num','foodlog-kg-num'].map(id => document.getElementById(id));
+  nums.forEach(el => { el.textContent = '–'; });
+  listEl.innerHTML = '<div class="skeleton sk-row"></div><div class="skeleton sk-row"></div>';
+  const { data, error } = currentHouseholdId
+    ? await sb.from('food_events').select('*').eq('household_id', currentHouseholdId).order('created_at', {ascending:false}).limit(100)
+    : { data: null, error: new Error('not loaded') };
+  if(error || !data){ listEl.innerHTML = errorBoxHtml('Не удалось загрузить журнал', 'foodlog'); return; }
+  const used = data.filter(e => e.action === 'used');
+  nums[0].textContent = used.length;
+  nums[1].textContent = data.filter(e => e.action === 'wasted').length;
+  nums[2].textContent = used.reduce((s,e) => s + (Number(e.qty_kg)||0), 0).toFixed(1).replace('.0','').replace('.',',');
+  if(!data.length){ listEl.innerHTML = stateBoxHtml('📒', 'Журнал пока пуст', 'Откройте продукт и нажмите «Использовано» или «Выброшено», запись появится здесь.'); return; }
   listEl.innerHTML = data.map(e => {
     const isUsed = e.action === 'used';
     const color = isUsed ? 'var(--fresh)' : 'var(--danger)';
@@ -5079,7 +5137,8 @@ async function loadDietitianScreen(){
   listEl.innerHTML = `<div style="font-size:0.7812rem; color:var(--muted); text-align:center; padding:1rem 0;">Загрузка…</div>`;
 
   if(!dietitianNoticeSeen()){ renderDietitianNotice(listEl); return; }
-  const { data } = await sb.rpc('sf_dietitian_history', {action:'list'});
+  const { data, error } = await sb.rpc('sf_dietitian_history', {action:'list'});
+  if(error){ listEl.innerHTML = errorBoxHtml('Не удалось загрузить переписку', 'dietitian'); return; }
   dietitianHistory = (data?.messages || []).map(m => ({role: m.role, content: m.content}));
   hintEl.innerHTML = `Переписка хранится 14 дней · <button type="button" class="dt-clear" id="dt-clear-btn">Очистить</button>`;
 
@@ -5163,7 +5222,7 @@ async function sendDietitianMessage(){
   dtUpdateSendBtn();
   dietitianSendBtn.disabled = true;
   dtClearQuick();
-  const welcome = dietitianMessagesEl.querySelector('.dt-welcome');
+  const welcome = dietitianMessagesEl.querySelector('.dt-welcome, .state-box');
   if(welcome) welcome.remove();
   dietitianMessagesEl.insertAdjacentHTML('beforeend', dietitianMsgHtml('user', text, false));
   dietitianMessagesEl.insertAdjacentHTML('beforeend', dietitianMsgHtml('assistant', '', true));
@@ -5172,6 +5231,17 @@ async function sendDietitianMessage(){
   dtSetThinking(true);
   dtScroll(true);
 
+  // Вопрос без ответа убираем из контекста и даём отправить его ещё раз одной кнопкой.
+  const failed = message => {
+    bubble.textContent = message;
+    dietitianHistory.pop();
+    const wrap = document.createElement('div');
+    wrap.innerHTML = dtChipsHtml(['Отправить ещё раз'], 'dt-quick', 'dt-quick');
+    wrap.querySelector('[data-suggest]').dataset.suggest = text;
+    dietitianMessagesEl.append(...wrap.children);
+    dtSetThinking(false);
+    dtScroll(true);
+  };
   const historyForApi = dietitianHistory.slice(-20);
   dietitianHistory.push({role:'user', content:text});
   sb.rpc('sf_dietitian_history', {action:'append', msg_role:'user', msg_content:text.slice(0,4000)});
@@ -5184,11 +5254,10 @@ async function sendDietitianMessage(){
       headers: {'Content-Type':'application/json', 'Authorization': 'Bearer ' + token},
       body: JSON.stringify({ message: text, history: historyForApi, profile: dietitianProfile() }),
     });
-    const data = await resp.json();
+    const data = await resp.json().catch(() => ({}));
     bubble.classList.remove('pending');
     if(!resp.ok || !data.reply){
-      bubble.textContent = data.error || 'Не удалось получить ответ, попробуйте ещё раз.';
-      dtSetThinking(false);
+      failed(/[а-я]/i.test(data.error || '') ? data.error : 'Диетолог сейчас не отвечает, попробуйте ещё раз.');
       return;
     }
     dtReveal(bubble, data.reply, () => {
@@ -5202,8 +5271,7 @@ async function sendDietitianMessage(){
     if(dietitianVoiceOn) speakText(data.reply);
   }catch(e){
     bubble.classList.remove('pending');
-    bubble.textContent = 'Не удалось связаться с диетологом.';
-    dtSetThinking(false);
+    failed('Нет связи с диетологом. Проверьте интернет и попробуйте ещё раз.');
   }finally{
     dietitianSendBtn.disabled = false;
   }
@@ -5224,11 +5292,35 @@ async function stockOp(kind, body, opId){
   const op_id = opId || crypto.randomUUID();
   const { data, error } = await sb.rpc('stock_mutate', {op_id, hh_id: currentHouseholdId, kind, body});
   if(error){
-    showToast('Не удалось сохранить — обновляю список', true);
-    try{ await loadUserData(); }catch(e){}
+    // Повтор идёт с тем же op_id: если запись всё же дошла, сервер не выполнит её второй раз.
+    if(isNetworkError(error)) showToast('Нет связи, изменение не сохранено.', true, async () => {
+      if(await stockOp(kind, body, op_id)){ await loadUserData(); showToast('Сохранено'); }
+    });
+    else showToast('Не удалось сохранить — обновляю список', true);
+    await loadUserData();
     return null;
   }
+  if(loadState === 'stale') loadUserData(); // связь вернулась
   return {op_id, data};
+}
+// «Сохранено» показываем только после ответа сервера. pendings — результаты stockOp.
+// Ошибку одного действия stockOp показывает сам, здесь — итог для нескольких.
+async function toastWhenSaved(pendings, okText){
+  const results = await Promise.all(pendings);
+  const ok = results.filter(Boolean).length;
+  if(ok === results.length){ showToast(okText); return true; }
+  if(results.length > 1){
+    await loadUserData();
+    showToast(`Сохранено ${ok} из ${results.length}. Проверьте список и повторите для остальных.`, true);
+  }
+  return false;
+}
+// Продукт есть на экране, но записи о нём на сервере нет: действие с ним не сохранится.
+async function notSavedYet(){
+  await null; // после того, как вызвавший код закончит обновлять экран
+  showToast('Этот продукт ещё не сохранён на сервере. Обновляю список', true);
+  await loadUserData();
+  return null;
 }
 function rowFrom(data, listKey, id){ return (data?.[listKey] || []).find(r => r.id === id) || null; }
 function expectedOf(item){
@@ -5243,17 +5335,19 @@ async function dbInsertItem(item, compartment){
   return res;
 }
 async function dbUpdateItem(item, compartment){
-  if(!item._id || !item._row) return;
+  if(!item._id || !item._row) return notSavedYet();
   const res = await stockOp('edit', {id:item._id, expected:expectedOf(item), name:item.name, emoji:item.emoji||'📦',
     qty_num:item.qtyNum, unit:item.unit, location:item.location||null, expires_on:item.expiresOn||'',
     expiry_estimated:false, compartment: compartment || item._row.compartment});
   if(res) item._row = rowFrom(res.data, 'fridge_items', item._id) || item._row;
+  return res;
 }
 // Removal is recorded together with its reason: dbLogFoodEvent('used'|'wasted') deletes the item on the server.
 async function dbDeleteItem(item){ /* handled by dbLogFoodEvent */ }
 async function dbInsertCart(item){
   const res = await stockOp('add_cart', {name:item.name, emoji:item.emoji||'🛒', qty_num:item.qtyNum, unit:item.unit, note:item.note||null});
   if(res){ item._id = res.op_id; item._row = rowFrom(res.data, 'cart_items', res.op_id); }
+  return res;
 }
 async function dbDeleteCart(item){ /* carts leave only through dbBuyCart */ }
 async function dbBuyCart(cartItem, newItem, compartment){
@@ -5265,7 +5359,7 @@ async function dbBuyCart(cartItem, newItem, compartment){
 }
 async function dbSaveStats(){ /* server keeps food_stats */ }
 async function dbLogFoodEvent(item, action, qtyKg){
-  if(!item._id || !item._row) return null;
+  if(!item._id || !item._row) return notSavedYet();
   return stockOp(action === 'wasted' ? 'wasted' : 'used', {id:item._id, amount:item._row.qty_num,
     expected_qty:item._row.qty_num, expected_unit:item._row.unit});
 }
@@ -5293,7 +5387,7 @@ function offerUndo(text, pending){
     for(const op of ops.slice().reverse()){ if(!await stockOp('undo', {operation_id: op.op_id})){ undone = false; break; } }
     if(seq === undoSeq) bar.classList.remove('show');
     if(!undone){ if(ops.length) return; showToast('Не удалось отменить', true); return; }
-    try{ await loadUserData(); }catch(e){}
+    await loadUserData();
     showToast('Отменено');
   };
 }
@@ -5306,11 +5400,11 @@ document.addEventListener('click', e => {
   if(b._sfTap && now - b._sfTap < 700){ e.stopImmediatePropagation(); e.preventDefault(); return; }
   b._sfTap = now;
 }, true);
-async function dbSaveMeasurement(entry){
-  if(!currentProfileId) return;
+async function dbSaveMeasurement(entry, profileId){
+  if(!profileId) throw new Error('no profile');
   const fields = {log_date: entry.date, weight: entry.weight};
   for(const k of ['neck','chest','belly','hips']) if(entry[k] != null && !Number.isNaN(entry[k])) fields[k] = entry[k];
-  const { error } = await profileWrite('upsert_measurement', currentProfileId, fields);
+  const { error } = await profileWrite('upsert_measurement', profileId, fields);
   if(error) throw error;
 }
 
@@ -5332,9 +5426,17 @@ async function renderFamily(){
   const countEl = document.getElementById('family-members-count');
   codeEl.textContent = '——————';
   countEl.textContent = 'Загрузка…';
-  const { data: hh } = await sb.from('households').select('invite_code').eq('id', currentHouseholdId).maybeSingle();
-  const { count } = await sb.from('household_members').select('user_id', {count:'exact', head:true}).eq('household_id', currentHouseholdId);
-  codeEl.textContent = hh ? hh.invite_code : '——————';
+  document.getElementById('family-copy-code-btn').disabled = true;
+  const [{ data: hh, error: hhError }, { count, error: countError }] = await Promise.all([
+    sb.from('households').select('invite_code').eq('id', currentHouseholdId).maybeSingle(),
+    sb.from('household_members').select('user_id', {count:'exact', head:true}).eq('household_id', currentHouseholdId),
+  ]);
+  if(hhError || countError || !hh){
+    countEl.innerHTML = 'Не удалось загрузить код семьи. <button type="button" class="dt-clear" data-retry="family">Повторить</button>';
+    return;
+  }
+  codeEl.textContent = hh.invite_code;
+  document.getElementById('family-copy-code-btn').disabled = false;
   familyMemberCount = count || 1;
   countEl.textContent = familyMemberCount === 1 ? 'Вместе с вами: пока только вы' : `Вместе с вами: ${familyMemberCount} человек`;
 }
@@ -5350,7 +5452,7 @@ async function joinFamilyByCode(){
   if(joinErr){
     errEl.textContent = /too many attempts/.test(joinErr.message)
       ? 'Слишком много неверных кодов. Попробуйте через час.'
-      : 'Не удалось присоединиться: ' + joinErr.message;
+      : failText(joinErr, 'Не удалось присоединиться. Попробуйте ещё раз.');
     errEl.classList.add('show');
     return;
   }
@@ -5947,7 +6049,7 @@ async function loadMyData(){
   myDataSnapshot = null;
   ['md-json','md-csv','md-clear-chat'].forEach(id => document.getElementById(id).disabled = true);
   const { data, error } = await sb.rpc('sf_my_data', {action:'read', profile_id:null, scope:null, request_id:null});
-  if(error || !data){ showToast('Не удалось загрузить данные. Проверьте подключение.', true); return; }
+  if(error || !data){ showToast(failText(error, 'Не удалось загрузить данные.'), true, loadMyData); return; }
   myDataSnapshot = data;
   const msgs = (data.legacy_messages || []).length;
   setMdCount('md-profiles', (data.profiles || []).length, ['профиль','профиля','профилей']);
@@ -6037,13 +6139,14 @@ document.getElementById('da-form').addEventListener('submit', async e => {
   if(prep.error || prep.data?.status !== 'confirmation_required') return fail('Удаление сейчас недоступно. Попробуйте позже.');
   // Свежий вход паролем: сервер удаляет только из новой сессии, созданной после prepare.
   const login = await sb.auth.signInWithPassword({ email, password });
-  if(login.error) return fail('Неверный пароль. Аккаунт не удалён.');
+  if(login.error) return fail(authErrorText(login.error) ? authErrorText(login.error) + ' Аккаунт не удалён.' : 'Неверный пароль. Аккаунт не удалён.');
   btn.textContent = 'Удаляем…';
   let res = await sb.rpc('sf_account_erasure', {action:'delete', receipt_secret:receipt});
   if(res.error && !/fresh_password|request_expired|unavailable/.test(res.error.message || '')){
     // Ответ мог потеряться по сети — спрашиваем по квитанции, не удаляя повторно.
     res = await sb.rpc('sf_account_erasure', {action:'status', receipt_secret:receipt});
   }
+  if(isNetworkError(res.error)) return fail('Связь прервалась, и мы не знаем, успел ли аккаунт удалиться. Проверьте интернет и обновите страницу: если вход не сработает, аккаунт удалён.');
   if(res.data?.status !== 'active_account_deleted'){
     return fail(/request_expired/.test(res.error?.message || '') ? 'Время подтверждения вышло. Попробуйте ещё раз.' : 'Не удалось удалить аккаунт. Ничего не удалено — попробуйте ещё раз.');
   }
@@ -6068,6 +6171,17 @@ document.getElementById('md-clear-chat').addEventListener('click', async () => {
 
 /* ===================== LOGIN GATE (Supabase Auth) ===================== */
 // Правило пароля совпадает с настройкой Supabase Auth: от 10 символов, латинские буквы и цифра.
+// Известные ошибки входа простыми словами; null — причина не ясна, решает вызывающий код.
+function authErrorText(error){
+  if(!error) return null;
+  const text = `${error.code || ''} ${error.message || ''}`;
+  if(isNetworkError(error)) return 'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.';
+  if(error.status === 429 || /rate.?limit/i.test(text)) return 'Слишком много попыток. Подождите несколько минут и попробуйте снова.';
+  if(/same_password|different from the old/i.test(text)) return 'Это ваш прежний пароль. Придумайте другой.';
+  if(/weak_password/i.test(text)) return 'Пароль слишком простой. Придумайте другой.';
+  if(/session.*(missing|not_found|expired)/i.test(text)) return 'Ссылка устарела. Запросите новое письмо через «Забыли пароль?».';
+  return null;
+}
 function passwordRuleError(password){
   if(password.length < 10) return 'Пароль должен быть не короче 10 символов.';
   if(!/[A-Za-z]/.test(password) || !/\d/.test(password)) return 'В пароле нужны латинские буквы и хотя бы одна цифра.';
@@ -6138,7 +6252,11 @@ async function passwordLeaked(password){
     biometricLockSub.textContent = email ? `Разблокируйте вход для ${email}` : 'Разблокируйте Face ID или отпечатком';
   }
 
-  sb.auth.getSession().then(({data})=>{
+  sb.auth.getSession().then(({data, error})=>{
+    if(error && isNetworkError(error)){
+      loginError.textContent = 'Нет связи с сервером. Проверьте интернет и обновите страницу: входить заново не понадобится.';
+      loginError.classList.add('show');
+    }
     if(!data || !data.session) return;
     const user = data.session.user;
     if(biometricEnabledFor(user.id)){ showBiometricLock(user.id, user.email); }
@@ -6175,6 +6293,14 @@ async function passwordLeaked(password){
     let { error, data: signInData } = await sb.auth.signInWithPassword({ email, password });
     let isNewSignup = false;
     let userForBiometric = signInData?.user || null;
+    // Нет связи или лимит попыток: пароль тут ни при чём, и аккаунт создавать нельзя.
+    const temporary = authErrorText(error);
+    if(temporary){
+      loginError.textContent = temporary;
+      loginError.classList.add('show');
+      submitBtn.disabled = false; submitBtn.textContent = 'Войти';
+      return;
+    }
     if(error){
       // Вход не удался: это либо новый пользователь, либо опечатка в пароле.
       // Перед созданием аккаунта проверяем правило и утечки; формулировка учитывает оба случая.
@@ -6199,7 +6325,8 @@ async function passwordLeaked(password){
         const alreadyRegistered = /already registered|user_already_exists/i.test(signUp.error?.message || signUp.error?.code || '');
         loginError.textContent = alreadyRegistered
           ? 'Неверный email или пароль. Если забыли пароль — восстановите его ниже.'
-          : (signUp.error ? ('Не удалось войти: ' + signUp.error.message) : 'Требуется подтверждение почты — отключите его в настройках Supabase Auth.');
+          : (signUp.error ? (authErrorText(signUp.error) || 'Не удалось войти. Попробуйте ещё раз чуть позже.')
+            : 'Проверьте почту: для нового аккаунта мы отправили письмо со ссылкой. Если аккаунт уже есть — проверьте пароль.');
         loginError.classList.add('show');
         submitBtn.disabled = false; submitBtn.textContent = 'Войти';
         return;
@@ -6252,7 +6379,7 @@ async function passwordLeaked(password){
     const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
     forgotBtn.disabled = false; forgotBtn.textContent = 'Забыли пароль?';
     if(error){
-      loginError.textContent = 'Не удалось отправить письмо: ' + error.message;
+      loginError.textContent = authErrorText(error) || 'Не удалось отправить письмо. Попробуйте ещё раз чуть позже.';
       loginError.classList.add('show');
       return;
     }
@@ -6291,12 +6418,13 @@ async function passwordLeaked(password){
     recoverySubmitBtn.textContent = 'Сохраняем…';
     const { error } = await sb.auth.updateUser({ password: newPassword });
     if(error){
-      recoveryError.textContent = 'Не удалось сохранить пароль: ' + error.message;
+      recoveryError.textContent = authErrorText(error) || 'Не удалось сохранить пароль. Попробуйте ещё раз чуть позже.';
       recoveryError.classList.add('show');
       recoverySubmitBtn.disabled = false; recoverySubmitBtn.textContent = 'Сохранить и войти';
       return;
     }
-    history.replaceState(null, '', location.pathname + location.search);
+    // window: просто history в этом файле — стек экранов, а не история браузера
+    window.history.replaceState(null, '', location.pathname + location.search);
     await enterApp();
   });
 })();

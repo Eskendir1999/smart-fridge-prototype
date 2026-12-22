@@ -59,7 +59,8 @@ module.exports = async (req, res) => {
     return;
   }
   if (!process.env.GEMINI_API_KEY) {
-    res.status(503).json({ error: 'Диетолог временно недоступен: не настроен GEMINI_API_KEY.' });
+    console.error('dietitian-chat: GEMINI_API_KEY is not set'); // причина — в лог, не человеку
+    res.status(503).json({ error: 'Диетолог сейчас недоступен. Попробуйте позже.' });
     return;
   }
 
