@@ -1,2 +1,0 @@
-running animations with reduced motion: 0
-motion class: false
