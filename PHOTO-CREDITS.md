@@ -40,6 +40,22 @@
 | Хумус с овощными палочками | Missvain | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Black_bean_hummus_and_vegetables_-_2021-11-20_-_Sarah_Stierch.jpg |
 | Креветки в чесночном соусе | Banej | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Gambas_Al_Ajillo_(Spanish_Garlic_Shrimp).jpg |
 | Печёные яблоки с корицей | Alabama Extension | CC0 | https://commons.wikimedia.org/wiki/File:Hot_and_Sweet_Baked_Apples_-_50495578482.jpg |
+| Омлет с сыром | Andy Li | CC0 | https://commons.wikimedia.org/wiki/File:Parmesan_souffle_omelette_-_Caf%C3%A9_des_Couleurs_2025-04-03.jpg |
+| Овсянка с бананом и орехами | Comotoze | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Porrrrrrage.jpg |
+| Запечённый лосось с брокколи | Ella Olsson | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Salmon_%2B_Veggies_(44493005854).jpg |
+| Тако с говядиной | Robert Loescher | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Homemade_Tacos_with_Avocado.jpg |
+| Картофельный салат с огурцом | Gerda Arendt | CC0 | https://commons.wikimedia.org/wiki/File:Picknick_on_trail_along_Emsbach,_near_Gnadenthal,_potato-cucumber_salad.jpg |
+| Йогурт с ягодами и гранолой | Alice Wiegand | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Knuspermuesli_mit_Fruechten.jpg |
+| Овощной салат с творогом | Liat Portal (HaJunkiyada) | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Homemade_Israeli_dinner_plate.jpg |
+| Тушёные овощи с индейкой | E4024 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:T%C3%BCrl%C3%BC_plate.jpg |
+| Удон с курицей и овощами | Blue Lotus (Flickr) | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Yaki-udon.jpg |
+| Фунчоза с овощами | ayustety (Flickr) | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Korean_cuisine_japchae_2.jpg |
+| Чахохбили | Georgian Recipes at Georgia About | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Chakhokhbili_Closeup.jpg |
+| Лобио | Georgian Recipes at Georgia About | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Lobio_with_nuts.jpg |
+| Котлеты из индейки с салатом | Aw58 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kotlety_z_indyka_-_2023.06.04.jpg |
+| Гречка по-купечески | Samurai2593 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:%D0%93%D1%80%D0%B5%D1%87%D1%8F%D0%BD%D0%B0_%D0%BA%D0%B0%D1%88%D0%B0_%D0%B7_%D0%B4%D1%83%D1%88%D0%B5%D0%BD%D0%B8%D0%BD%D0%BE%D1%8E2.jpg |
+| Энергетические шарики | Leon Brooks | Public domain | https://commons.wikimedia.org/wiki/File:Coconut_balls.jpg |
+| Ленивые вареники | Dieta Trening Suplementacja | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Pierogi_leniwe_with_yogurt.jpg |
 
 У остальных рецептов в `recipes/data.js` старые фото с TheMealDB или фото с Commons, добавленные раньше, или картинка-заглушка, если фото нет.
 
