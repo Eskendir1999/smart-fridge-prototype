@@ -135,9 +135,32 @@
     el.addEventListener('animationend', () => el.classList.remove(cls), {once:true});
   }
 
+  // Состояния для VoiceOver: открытая вкладка, нижние меню как диалоги, значки в меню не читаются.
+  function syncCurrent(){
+    document.querySelectorAll('.nav-item, .side-item').forEach(b => {
+      if(b.classList.contains('active')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    const badge = document.getElementById('cart-badge');
+    const tab = document.querySelector('.nav-item[data-nav="cart"]');
+    if(tab) tab.setAttribute('aria-label', badge && badge.style.display !== 'none' && badge.textContent.trim() ? 'Покупки, позиций: ' + badge.textContent.trim() : 'Покупки');
+  }
+  function labelSheets(){
+    document.querySelectorAll('.sheet').forEach((sheet, i) => {
+      const h = sheet.querySelector('h3');
+      sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true');
+      if(h){ h.id = h.id || 'sheet-title-' + i; sheet.setAttribute('aria-labelledby', h.id); }
+      sheet.querySelectorAll('.sheet-option .ic').forEach(ic => ic.setAttribute('aria-hidden', 'true'));
+    });
+  }
+
   function init(){
     const sheetTitle = document.querySelector('#add-sheet h3');
     if(sheetTitle) sheetTitle.textContent = 'Что добавить?';
+    labelSheets();
+    syncCurrent();
+    document.querySelectorAll('.nav-item, .side-item').forEach(b => new MutationObserver(syncCurrent).observe(b, {attributes:true, attributeFilter:['class']}));
+    const badge = document.getElementById('cart-badge');
+    if(badge) new MutationObserver(syncCurrent).observe(badge, {attributes:true, childList:true, characterData:true, subtree:true});
     applyIcons();
     applyPhotos();
     syncMeter();

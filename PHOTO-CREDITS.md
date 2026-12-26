@@ -10,7 +10,6 @@
 | Яйца | George Chernilevsky | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Eggs_in_basket_2020_G1.jpg |
 | Твёрдый сыр | Ankara | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Wedge_of_Swedish_Grev%C3%A9_cheese.jpg |
 | Лосось | FULVIO_TOGNON | CC0 | https://commons.wikimedia.org/wiki/File:Raw_salmon_fillets.jpg |
-| Мёд | Véronique PAGNIER | Public domain | https://commons.wikimedia.org/wiki/File:Pot_et_Cuill%C3%A8re_%C3%A0_miel.JPG |
 | Кефир | Drsrisenthil | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Kefir_pouring.jpg |
 | Салат с авокадо и яйцом | Daderot | CC0 | https://commons.wikimedia.org/wiki/File:Avocado_and_hard-boiled_egg_on_mixed_greens,_with_vinegar,_garlic_olive_oil,_and_black_pepper_-_Massachusetts.jpg |
 | Смузи с замороженными ягодами | Katrin Gilger | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Banana,_Berries_%26_Buttermilk_(4389522814).jpg |
@@ -56,6 +55,7 @@
 | Гречка по-купечески | Samurai2593 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:%D0%93%D1%80%D0%B5%D1%87%D1%8F%D0%BD%D0%B0_%D0%BA%D0%B0%D1%88%D0%B0_%D0%B7_%D0%B4%D1%83%D1%88%D0%B5%D0%BD%D0%B8%D0%BD%D0%BE%D1%8E2.jpg |
 | Энергетические шарики | Leon Brooks | Public domain | https://commons.wikimedia.org/wiki/File:Coconut_balls.jpg |
 | Ленивые вареники | Dieta Trening Suplementacja | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Pierogi_leniwe_with_yogurt.jpg |
+| Мёд | Scott Bauer, USDA ARS | Public domain | https://commons.wikimedia.org/wiki/File:Runny_hunny.jpg |
 
 У остальных рецептов в `recipes/data.js` старые фото с TheMealDB или фото с Commons, добавленные раньше, или картинка-заглушка, если фото нет.
 

@@ -1814,9 +1814,7 @@ function parseLocalDate(dateStr){
 function daysUntil(dateStr){ if(!dateStr) return 999; const d = parseLocalDate(dateStr); return Math.round((d-TODAY)/86400000); }
 function expiryLabel(days){
   if(days <= 0) return 'истёк срок';
-  if(days === 1) return '1 день';
-  if(days < 5) return days+' дня';
-  return days+' дней';
+  return days + ' ' + plural3(days, ['день','дня','дней']);
 }
 function computeFreshStatus(days){
   if(days <= 0) return 'bad';
@@ -1860,7 +1858,7 @@ const productCatalog = [
   {name:'Авокадо', emoji:'🥑', unit:'шт', defaultQty:3, shelfDays:5, compartment:'fridge', photo:GSD_BASE+'/Fruit/Avocado/Avocado_Iconic.jpg'},
   {name:'Яблоки', emoji:'🍎', unit:'шт', defaultQty:5, shelfDays:14, compartment:'fridge', photo:GSD_BASE+'/Fruit/Apple/Royal-Gala/Royal-Gala_Iconic.jpg'},
   {name:'Орехи (грецкий/миндаль)', emoji:'🥜', unit:'г', defaultQty:150, shelfDays:90, compartment:'fridge', photo:MDB_ING+'/Walnuts.png'},
-  {name:'Мёд', emoji:'🍯', unit:'г', defaultQty:350, shelfDays:365, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Pot_et_Cuill%C3%A8re_%C3%A0_miel.JPG/500px-Pot_et_Cuill%C3%A8re_%C3%A0_miel.JPG'},
+  {name:'Мёд', emoji:'🍯', unit:'г', defaultQty:350, shelfDays:365, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Runny_hunny.jpg/500px-Runny_hunny.jpg'},
   {name:'Красная икра', emoji:'🐠', unit:'г', defaultQty:100, shelfDays:14, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Lachskaviar%2C_Salmon_roe%2C_Red_caviar%2C_%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%B0%D1%8F_%D0%B8%D0%BA%D1%80%D0%B0_005.JPG/500px-Lachskaviar%2C_Salmon_roe%2C_Red_caviar%2C_%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%B0%D1%8F_%D0%B8%D0%BA%D1%80%D0%B0_005.JPG'},
   {name:'Кефир', emoji:'🍶', unit:'мл', defaultQty:500, shelfDays:6, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Kefir_pouring.jpg/500px-Kefir_pouring.jpg'},
   {name:'Филе индейки', emoji:'🍗', unit:'г', defaultQty:600, shelfDays:180, compartment:'freezer', photo:MDB_ING+'/Turkey.png'},
@@ -2309,7 +2307,7 @@ function recipePhotoHtml(r){
 }
 function recipeTileClass(r){ return 'ck-g-' + r.cuisine; }
 function urgencyBadgeHtml(r){
-  if(r.urgentDays == null || r.urgentDays > 4) return '';
+  if(r.urgentDays == null || r.urgentDays > 2) return ''; // только то, что правда скоро испортится
   return `<div class="eat-soon">Пора съесть: ${escapeHtml(r.urgentItem)} · ${expiryLabel(r.urgentDays)}</div>`;
 }
 function renderSuggestRow(){
