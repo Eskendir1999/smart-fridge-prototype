@@ -5065,18 +5065,12 @@ function speakText(text){
   }catch(e){}
 }
 
+// Бесплатный Gemini: вес, цель и режим кормления туда не отправляем, только норму калорий и исключения.
 function dietitianProfile(){
   const profile = getCurrentProfile();
+  if(!profile) return {};
   const w = parseFloat(document.getElementById('slider-weight').value);
-  if(!profile) return { weightKg: w, targetWeightKg: w, kcalPerDay: 2000 };
-  return {
-    weightKg: w,
-    targetWeightKg: profile.target_weight_kg ? Number(profile.target_weight_kg) : w,
-    kcalPerDay: calcKcalTarget(profile, w),
-    dietMode: isBreastfeeding(profile) ? 'breastfeeding' : 'standard',
-    babyAgeMonths: isBreastfeeding(profile) ? babyAgeMonths(profile) : null,
-    excludedFoods: profileExclusions(profile),
-  };
+  return { kcalPerDay: calcKcalTarget(profile, w), excludedFoods: profileExclusions(profile) };
 }
 
 function dtSpeakBtn(content){ return `<button type="button" class="speak-btn" data-speak="${escapeHtml(content)}" aria-label="Озвучить">🔊</button>`; }
@@ -5119,7 +5113,7 @@ function renderDietitianNotice(listEl){
     <ul>
       <li>Отвечает ИИ Google Gemini. Это помощник, а не врач: при болезни, беременности или приёме лекарств сверяйтесь со специалистом.</li>
       <li>Мы используем бесплатный доступ Google — по его правилам сообщения могут просматриваться, чтобы улучшать сервис. Поэтому лучше не писать имена, адреса и диагнозы.</li>
-      <li>В запрос уходят только вес, цель, норма калорий, режим «кормящая мама» и исключённые продукты.</li>
+      <li>Вместе с вопросом уходят последние сообщения чата, норма калорий и исключённые группы продуктов. Вес и режим «кормящая мама» мы не отправляем: если это важно для ответа, решайте сами, писать ли об этом.</li>
       <li>Переписка хранится 14 дней, её можно очистить в любой момент.</li>
     </ul>
     <button type="button" class="primary-btn" id="dt-notice-ok">Понятно, начать</button></div>`;

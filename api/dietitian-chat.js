@@ -27,27 +27,31 @@ const SYSTEM_PROMPT = `Ты — личный диетолог в приложе�
 и то, что он, скорее всего, уже съел сегодня. Не советуй голодание и дефицит больше 500 ккал. Ты не
 врач: при болезнях, лекарствах, тревожных симптомах или беременности советуй обратиться к врачу.
 
+Вес, цель и то, кормит ли пользователь грудью, приложение тебе не сообщает. Если без этого нельзя дать
+безопасный совет, скажи об этом и дай общий ответ, а не угадывай и не выспрашивай личные сведения.
+Если пользователь сам пишет, что кормит грудью: без алкоголя, кофеин до 300 мг в день, рыба только с низким
+содержанием ртути (без крупного тунца, меч-рыбы, акулы), никакого голодания и разгрузочных дней, дефицит
+не больше 300 ккал и не ниже 1800 ккал в день. Не предлагай исключать продукты "на всякий случай" — только
+если у малыша есть признаки аллергии и это согласовано с педиатром. При тревожных симптомах у мамы или
+малыша советуй обратиться к врачу.
+
 Отвечай по-русски, разговорно, без markdown-разметки (это озвучивается голосом), 2-5 предложений
 на реплику — не читай лекцию, если не просят подробностей. Обходись без пафоса и дежурных фраз
 ("давай сделаем это красиво", "ты справишься") — конкретика звучит убедительнее лозунгов.`;
 
-// Режим питания приходит от клиента — в промпт попадают только значения из белого списка,
-// а не произвольный текст.
+// Бесплатный Gemini: Google просит не отправлять личные данные, поэтому вес, цель, режим кормления
+// и возраст малыша сюда не попадают, даже если их пришлёт старая версия приложения.
+// В промпт идут только норма калорий и исключения из белого списка, а не произвольный текст.
 const EXCLUSION_NAMES = { dairy: 'молочное', egg: 'яйца', fish: 'рыба и икра', nuts: 'орехи', gluten: 'глютен' };
-function dietModeLine(profile) {
-  let line = '';
-  if (profile.dietMode === 'breastfeeding') {
-    const age = Number.isInteger(profile.babyAgeMonths) && profile.babyAgeMonths >= 0 && profile.babyAgeMonths <= 36
-      ? ` Малышу ${profile.babyAgeMonths} мес.` : '';
-    line += ` Пользователь — кормящая мама (грудное вскармливание).${age} Учитывай безопасность продуктов при ГВ:
-без алкоголя, кофеин до 300 мг в день, рыба только с низким содержанием ртути (без крупного тунца, меч-рыбы, акулы),
-не советуй голодание, разгрузочные дни и дефицит больше 300 ккал; не опускай калорийность ниже 1800 ккал.
-Не предлагай исключать продукты "на всякий случай" — только если у малыша есть признаки аллергии и это согласовано с педиатром.
-При тревожных симптомах у мамы или малыша советуй обратиться к врачу.`;
+function profileLine(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return '';
+  const parts = [];
+  if (Number.isFinite(raw.kcalPerDay) && raw.kcalPerDay >= 1200 && raw.kcalPerDay <= 6000) {
+    parts.push(`Дневная норма по расчёту приложения: ${Math.round(raw.kcalPerDay)} ккал.`);
   }
-  const ex = Array.isArray(profile.excludedFoods) ? profile.excludedFoods.filter(x => Object.hasOwn(EXCLUSION_NAMES, x)) : [];
-  if (ex.length) line += ` Не предлагай блюда, в которых есть: ${ex.map(x => EXCLUSION_NAMES[x]).join(', ')}.`;
-  return line;
+  const ex = Array.isArray(raw.excludedFoods) ? raw.excludedFoods.filter(x => typeof x === 'string' && Object.hasOwn(EXCLUSION_NAMES, x)) : [];
+  if (ex.length) parts.push(`Не предлагай блюда, в которых есть: ${[...new Set(ex)].map(x => EXCLUSION_NAMES[x]).join(', ')}.`);
+  return parts.join(' ');
 }
 
 module.exports = async (req, res) => {
@@ -69,23 +73,7 @@ module.exports = async (req, res) => {
   if (message.length > 2000 || JSON.stringify(req.body).length > 32000) {
     res.status(413).json({ error: 'Сообщение слишком длинное.' }); return;
   }
-  // Never interpolate arbitrary client strings into the system instruction. Numbers are optional.
-  let profile = null;
-  if (rawProfile && typeof rawProfile === 'object' && !Array.isArray(rawProfile)) {
-    const num = (v, lo, hi) => (Number.isFinite(v) && v >= lo && v <= hi ? Math.round(v * 10) / 10 : null);
-    profile = {
-      weightKg: num(rawProfile.weightKg, 20, 400),
-      targetWeightKg: num(rawProfile.targetWeightKg, 20, 400),
-      kcalPerDay: Number.isFinite(rawProfile.kcalPerDay) && rawProfile.kcalPerDay >= 1200 && rawProfile.kcalPerDay <= 6000 ? Math.round(rawProfile.kcalPerDay) : null,
-      dietMode: rawProfile.dietMode === 'breastfeeding' ? 'breastfeeding' : 'standard',
-      babyAgeMonths: rawProfile.babyAgeMonths,
-      excludedFoods: Array.isArray(rawProfile.excludedFoods) ? rawProfile.excludedFoods.filter(x => typeof x === 'string' && Object.hasOwn(EXCLUSION_NAMES, x)) : [],
-    };
-  }
-
-  const profileLine = profile
-    ? [profile.weightKg ? `Текущий вес: ${profile.weightKg} кг.` : '', profile.targetWeightKg ? `Цель: ${profile.targetWeightKg} кг.` : '', profile.kcalPerDay ? `Дневная норма по расчёту приложения: ${profile.kcalPerDay} ккал.` : ''].join(' ').trim() + dietModeLine(profile)
-    : '';
+  const personalLine = profileLine(rawProfile);
 
   const contents = [];
   if (Array.isArray(history)) {
@@ -106,7 +94,7 @@ module.exports = async (req, res) => {
     // Model names change often: try the configured one, then stable aliases, only on 404.
     const models = [...new Set([process.env.GEMINI_MODEL, 'gemini-3.6-flash', 'gemini-flash-latest', 'gemini-2.5-flash'].filter(Boolean))];
     const body = JSON.stringify({
-      systemInstruction: { parts: [{ text: SYSTEM_PROMPT + (profileLine ? '\n\n' + profileLine : '') }] },
+      systemInstruction: { parts: [{ text: SYSTEM_PROMPT + (personalLine ? '\n\n' + personalLine : '') }] },
       contents,
       generationConfig: { temperature: 0.8, maxOutputTokens: 600, thinkingConfig: { thinkingBudget: 0 } },
     });
