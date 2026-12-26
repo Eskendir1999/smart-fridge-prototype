@@ -1,0 +1,39 @@
+name: Layout before and after (temporary)
+# Temporary: renders the same fixture data on the live version (main) and the release candidate
+# at iPhone, iPhone Duo and iPad sizes, then commits the screenshots to this branch.
+on:
+  push:
+    branches: ['claude/layout-video']
+permissions:
+  contents: write
+jobs:
+  shots:
+    if: ${{ !contains(github.event.head_commit.message, '[shots]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: main, path: before }
+      - uses: actions/checkout@v4
+        with: { ref: claude/nov2-release, path: after }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Chrome
+        run: echo "CHROME_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+      - name: Render both versions
+        env:
+          SUPABASE_URL: https://fixture.supabase.test
+          SUPABASE_ANON_KEY: sb_publishable_fixture
+        run: |
+          set -e
+          for v in before after; do
+            (cd $v && npm ci --no-audit --no-fund && npm run build && SF_EVIDENCE_DIR=$GITHUB_WORKSPACE/shots/$v node tests/device-layout-browser.cjs) || echo "render $v exited $?"
+          done
+          ls -R shots
+      - name: Commit screenshots
+        run: |
+          git config user.name "Claude"
+          git config user.email "noreply@anthropic.com"
+          git add shots
+          git commit -m "Layout screenshots [shots]" || exit 0
+          git push
