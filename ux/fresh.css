@@ -196,11 +196,12 @@ html[data-sf-split] #fridge-list .product-row[aria-current="true"]{ background:v
   .nav-item .ic{ font-size:1.25rem; line-height:1; display:flex; }
   .nav-item .ic svg{ width:22px; height:22px; }
   .nav-item.active{ background:var(--lime); color:var(--ink); font-weight:700; }
-  .fab{ right:10px; bottom:calc(10px + var(--safe-b) + 2px); width:58px; height:58px; box-shadow:0 12px 28px rgba(23,26,18,.28); }
+  .fab{ right:10px; bottom:calc(10px + var(--safe-b) + 2px); width:58px; height:58px; box-shadow:0 12px 28px rgba(23,26,18,.28); z-index:60; }
+  .nav-item.active{ letter-spacing:-0.04em; }
   .bottom-nav{ min-height:62px; }
   .main-col{ padding-bottom:calc(62px + 36px + var(--safe-b)); }
   /* Под панелью мягкая подложка цвета фона, чтобы текст не просвечивал между панелью и «+». */
-  body::after{ content:''; position:fixed; left:0; right:0; bottom:0; height:calc(84px + var(--safe-b)); background:linear-gradient(rgba(238,240,234,0), var(--bg) 55%); pointer-events:none; z-index:40; }
+  body::after{ content:''; position:fixed; left:0; right:0; bottom:0; height:calc(84px + var(--safe-b)); background:linear-gradient(rgba(238,240,234,0), var(--bg) 55%); pointer-events:none; z-index:30; }
 }
 
 /* Кнопка «+» везде лаймовая, как акцент образца. */
