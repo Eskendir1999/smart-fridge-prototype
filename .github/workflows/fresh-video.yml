@@ -21,6 +21,7 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm run build
+          npx playwright install ffmpeg
           OUT=$GITHUB_WORKSPACE/video-out timeout 420 node .github/video/record.cjs || echo "record exited $?"
           find video-out -type f | sort
       - name: Commit recordings
