@@ -21,7 +21,7 @@
 <link rel="icon" href="/icons/icon-192.png" type="image/png">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
 :root{
@@ -830,6 +830,7 @@ img{ animation:imgFadeIn .25s ease; }
 }
 </style>
 <link rel="stylesheet" href="/ux/device-layout.css">
+<link rel="stylesheet" href="/ux/fresh.css">
 </head>
 <body>
 
@@ -887,14 +888,14 @@ img{ animation:imgFadeIn .25s ease; }
 
   <nav class="sidebar">
     <div class="brand">🧊 Smart Fridge</div>
-    <button class="side-item active" data-nav="home"><span>🏠</span>Home</button>
-    <button class="side-item" data-nav="fridge"><span>🥬</span>Fridge</button>
-    <button class="side-item" data-nav="vision"><span>📷</span>Vision</button>
-    <button class="side-item" data-nav="diet"><span>🥗</span>Диета</button>
-    <button class="side-item" data-nav="recipes"><span>📖</span>Рецепты</button>
-    <button class="side-item" data-nav="cart"><span>🛒</span>Корзина</button>
+    <button class="side-item active" data-nav="home"><span aria-hidden="true">🏠</span>Сегодня</button>
+    <button class="side-item" data-nav="fridge"><span aria-hidden="true">🥬</span>Продукты</button>
+    <button class="side-item" data-nav="vision"><span aria-hidden="true">📷</span>Сканировать</button>
+    <button class="side-item" data-nav="diet"><span aria-hidden="true">🥗</span>Диета</button>
+    <button class="side-item" data-nav="recipes"><span aria-hidden="true">📖</span>Рецепты</button>
+    <button class="side-item" data-nav="cart"><span aria-hidden="true">🛒</span>Покупки</button>
     <div class="divider"></div>
-    <button class="side-item" data-nav="profile"><span>👤</span>Профиль</button>
+    <button class="side-item" data-nav="profile"><span aria-hidden="true">👤</span>Профиль</button>
   </nav>
 
   <div class="main-col">
@@ -907,7 +908,7 @@ img{ animation:imgFadeIn .25s ease; }
           <div class="greeting">Доброе утро</div>
           <h1>Хозяин</h1>
         </div>
-        <div class="avatar" id="home-avatar" data-nav="profile" style="cursor:pointer">Х</div>
+        <button type="button" class="avatar" id="home-avatar" data-nav="profile" aria-label="Профиль" style="cursor:pointer">Х</button>
       </div>
       <div data-load-notice aria-live="polite"></div>
 
@@ -917,7 +918,7 @@ img{ animation:imgFadeIn .25s ease; }
           <div class="summary-divider"></div>
           <div><div class="num" id="sum-expiring">3</div><div class="label">истекают</div></div>
           <div class="summary-divider"></div>
-          <div><div class="num" id="sum-saved-pct">92%</div><div class="label">сохранено</div></div>
+          <div><div class="num" id="sum-saved-pct">92%</div><div class="label">съедено вовремя</div></div>
         </div>
         <div class="skeleton" style="height:4.875rem" id="summary-skel"></div>
       </div>
@@ -933,14 +934,14 @@ img{ animation:imgFadeIn .25s ease; }
         </div>
       </div>
 
-      <div class="section" id="low-stock-section" style="display:none">
-        <div class="section-head"><h2>Заканчивается</h2><button class="link" id="low-stock-cart-btn">В корзину</button></div>
-        <div class="chip-row" id="low-stock-row"></div>
+      <div class="section">
+        <div class="section-head"><h2>Приготовить сейчас</h2><button class="link" data-nav="recipes">Все рецепты</button></div>
+        <div class="hscroll-wrap"><div class="hscroll" id="home-meals-row"></div></div>
       </div>
 
-      <div class="section">
-        <div class="section-head"><h2>Приём пищи по программе</h2><button class="link" data-nav="diet">Диета</button></div>
-        <div class="hscroll-wrap"><div class="hscroll" id="home-meals-row"></div></div>
+      <div class="section" id="low-stock-section" style="display:none">
+        <div class="section-head"><h2>Докупить по плану</h2><button class="link" id="low-stock-cart-btn">В покупки</button></div>
+        <div class="chip-row" id="low-stock-row"></div>
       </div>
 
       <div class="section" style="padding-bottom:0.5rem">
@@ -956,18 +957,24 @@ img{ animation:imgFadeIn .25s ease; }
 
     <!-- ===== FRIDGE ===== -->
     <section class="screen" id="screen-fridge">
-      <div class="topbar"><h1>Холодильник</h1></div>
+      <div class="topbar"><h1>Продукты</h1></div>
       <div data-load-notice aria-live="polite"></div>
 
-      <div class="section" style="padding-bottom:0">
-        <div class="section-head"><h2>Можно приготовить</h2></div>
+      <div class="stock-search">
+        <label for="stock-search" class="visually-hidden">Поиск по продуктам</label>
+        <input id="stock-search" type="search" placeholder="Найти продукт" autocomplete="off" enterkeyhint="search">
+        <div class="stock-search-count" id="stock-search-count" aria-live="polite"></div>
       </div>
-      <div class="suggest-row" id="suggest-row"></div>
-
       <div class="segmented">
         <button class="seg-btn active" data-compartment="fridge">❄️ Холодильник</button>
         <button class="seg-btn" data-compartment="freezer">🧊 Морозилка</button>
       </div>
+
+      <div class="section suggest-head" style="padding-bottom:0">
+        <div class="section-head"><h2>Можно приготовить</h2></div>
+      </div>
+      <div class="suggest-row" id="suggest-row"></div>
+
 
       <div class="fridge-list" id="fridge-list">
         <div class="skeleton sk-row"></div>
@@ -985,11 +992,12 @@ img{ animation:imgFadeIn .25s ease; }
         <div class="sub" id="product-sub">Овощи и фрукты · Средняя полка</div>
         <div class="info-grid">
           <div class="info-tile"><div class="l">Количество</div><div class="v" id="product-qty">3 шт</div></div>
-          <div class="info-tile"><div class="l">Годен до</div><div class="v" id="product-exp">через 2 дня</div></div>
+          <div class="info-tile"><div class="l">Срок</div><div class="v" id="product-exp">через 2 дня</div></div>
         </div>
-        <button class="primary-btn" id="edit-open-btn">Изменить</button>
-        <button class="secondary-btn" id="use-product-btn">✓ Использовать</button>
-        <button class="secondary-btn" id="toss-product-btn" style="color:var(--danger); border-color:#F0D3D3">🗑 Выбросить</button>
+        <div class="form-field use-qty-field"><label for="use-product-qty">Сколько использовать</label><div class="use-qty-row"><input id="use-product-qty" type="text" inputmode="decimal" autocomplete="off"><span id="use-product-unit">шт</span></div></div>
+        <button class="primary-btn" id="use-product-btn">Использовать</button>
+        <button class="secondary-btn" id="edit-open-btn">Изменить</button>
+        <button class="secondary-btn toss-btn" id="toss-product-btn">Выбросить</button>
       </div>
     </section>
 
@@ -1454,7 +1462,7 @@ img{ animation:imgFadeIn .25s ease; }
     <!-- ===== CART ===== -->
     <section class="screen" id="screen-cart">
       <div class="topbar">
-        <h1>Корзина</h1>
+        <h1>Покупки</h1>
       </div>
       <div data-load-notice aria-live="polite"></div>
       <div class="section" style="padding-top:0; padding-bottom:0.375rem">
@@ -1463,18 +1471,26 @@ img{ animation:imgFadeIn .25s ease; }
         </div>
       </div>
       <div class="fridge-list" id="cart-list"></div>
+      <form class="section cart-add" id="cart-add-form" autocomplete="off">
+        <div class="form-field"><label for="cart-add-name">Что купить</label><input id="cart-add-name" placeholder="Название продукта" maxlength="160"></div>
+        <div class="cart-add-grid">
+          <div class="form-field"><label for="cart-add-qty">Количество</label><input id="cart-add-qty" type="number" inputmode="decimal" step="any" min="0" value="1"></div>
+          <div class="form-field"><label for="cart-add-unit">Единица</label><select id="cart-add-unit"><option>шт</option><option>г</option><option>кг</option><option>мл</option><option>л</option></select></div>
+        </div>
+        <button class="primary-btn" id="cart-add-btn" type="submit">Добавить в покупки</button>
+      </form>
       <div class="section cart-where" id="cart-where" hidden>
         <h2>Где купить</h2>
-        <p>Arbuz — поиск по каждой позиции (кнопка в строке). Для базара или семьи — отправьте список.</p>
+        <p>Arbuz найдёт каждую позицию по кнопке в строке. Для базара или семьи отправьте список.</p>
         <button type="button" class="primary-btn" id="cart-share-btn">Отправить список</button>
         <div class="cart-where-links">
-          <a class="secondary-btn" href="https://magnum.kz/catalog?city=almaty" target="_blank" rel="noopener">Скидки Magnum</a>
+          <a class="secondary-btn" href="https://magnum.kz/catalog?city=almaty" target="_blank" rel="noopener">Акции Magnum</a>
           <a class="secondary-btn" href="https://small.kz/ru/almaty" target="_blank" rel="noopener">Акции Small</a>
         </div>
       </div>
       <div class="placeholder" id="cart-empty" style="display:none">
         <div class="ic">🛒</div>
-        <h2>Корзина пуста</h2>
+        <h2>Список покупок пуст</h2>
         <p>Продукты, которых не хватает, появятся здесь — например, после проверки на вкладке «Диета».</p>
       </div>
     </section>
@@ -1568,15 +1584,15 @@ img{ animation:imgFadeIn .25s ease; }
 </div>
 
 <nav class="bottom-nav">
-  <button class="nav-item active" data-nav="home"><span class="ic">🏠</span>Home</button>
-  <button class="nav-item" data-nav="fridge"><span class="ic">🥬</span>Fridge</button>
-  <button class="nav-item" data-nav="vision"><span class="ic">📷</span>Vision</button>
-  <button class="nav-item" data-nav="diet"><span class="ic">🥗</span>Диета</button>
-  <button class="nav-item" data-nav="recipes"><span class="ic">📖</span>Рецепты</button>
-  <button class="nav-item" data-nav="cart"><span class="ic" style="position:relative">🛒<span class="cart-badge" id="cart-badge" style="display:none">0</span></span>Корзина</button>
+  <button class="nav-item active" data-nav="home"><span class="ic" aria-hidden="true">🏠</span>Сегодня</button>
+  <button class="nav-item" data-nav="fridge"><span class="ic" aria-hidden="true">🥬</span>Продукты</button>
+  <button class="nav-item" data-nav="vision"><span class="ic" aria-hidden="true">📷</span>Сканировать</button>
+  <button class="nav-item" data-nav="diet"><span class="ic" aria-hidden="true">🥗</span>Диета</button>
+  <button class="nav-item" data-nav="recipes"><span class="ic" aria-hidden="true">📖</span>Рецепты</button>
+  <button class="nav-item" data-nav="cart"><span class="ic" aria-hidden="true" style="position:relative">🛒<span class="cart-badge" id="cart-badge" style="display:none">0</span></span>Покупки</button>
 </nav>
 
-<button class="fab" id="fab" data-mode="meal" style="display:none">+</button>
+<button class="fab" id="fab" data-mode="meal" aria-label="Добавить" style="display:none">+</button>
 
 <div class="onboarding-overlay" id="onboarding-overlay">
   <div class="onboarding-card">
@@ -1798,9 +1814,7 @@ function parseLocalDate(dateStr){
 function daysUntil(dateStr){ if(!dateStr) return 999; const d = parseLocalDate(dateStr); return Math.round((d-TODAY)/86400000); }
 function expiryLabel(days){
   if(days <= 0) return 'истёк срок';
-  if(days === 1) return '1 день';
-  if(days < 5) return days+' дня';
-  return days+' дней';
+  return days + ' ' + plural3(days, ['день','дня','дней']);
 }
 function computeFreshStatus(days){
   if(days <= 0) return 'bad';
@@ -1822,15 +1836,17 @@ const GSD_BASE = 'https://raw.githubusercontent.com/marcusklasson/GroceryStoreDa
 const MDB_ING = 'https://www.themealdb.com/images/ingredients';
 
 const productCatalog = [
-  {name:'Молоко 3%', emoji:'🥛', unit:'л', defaultQty:1, shelfDays:5, compartment:'fridge', photo:MDB_ING+'/Milk.png'},
-  {name:'Молоко', emoji:'🥛', unit:'л', defaultQty:1, shelfDays:5, compartment:'fridge', photo:MDB_ING+'/Milk.png'},
-  {name:'Яйца', emoji:'🥚', unit:'шт', defaultQty:10, shelfDays:21, compartment:'fridge', photo:MDB_ING+'/Eggs.png'},
+  {name:'Молоко 3%', emoji:'🥛', unit:'л', defaultQty:1, shelfDays:5, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Glass_of_Milk_%2833657535532%29.jpg/500px-Glass_of_Milk_%2833657535532%29.jpg'},
+  {name:'Молоко', emoji:'🥛', unit:'л', defaultQty:1, shelfDays:5, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Glass_of_Milk_%2833657535532%29.jpg/500px-Glass_of_Milk_%2833657535532%29.jpg'},
+  {name:'Яйца', emoji:'🥚', unit:'шт', defaultQty:10, shelfDays:21, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Eggs_in_basket_2020_G1.jpg/500px-Eggs_in_basket_2020_G1.jpg'},
   {name:'Хлеб отрубной', emoji:'🍞', unit:'шт', defaultQty:1, shelfDays:5, compartment:'fridge', photo:MDB_ING+'/Bread.png'},
-  {name:'Твёрдый сыр', emoji:'🧀', unit:'г', defaultQty:200, shelfDays:20, compartment:'fridge', photo:MDB_ING+'/Cheddar%20Cheese.png'},
+  {name:'Твёрдый сыр', emoji:'🧀', unit:'г', defaultQty:200, shelfDays:20, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Wedge_of_Swedish_Grev%C3%A9_cheese.jpg/500px-Wedge_of_Swedish_Grev%C3%A9_cheese.jpg'},
   {name:'Творог', emoji:'🥣', unit:'г', defaultQty:300, shelfDays:6, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/%D0%A2%D0%B2%D0%BE%D1%80%D0%BE%D0%B3.jpg/500px-%D0%A2%D0%B2%D0%BE%D1%80%D0%BE%D0%B3.jpg'},
   {name:'Творог 9%', emoji:'🧀', unit:'г', defaultQty:400, shelfDays:6, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/%D0%A2%D0%B2%D0%BE%D1%80%D0%BE%D0%B3.jpg/500px-%D0%A2%D0%B2%D0%BE%D1%80%D0%BE%D0%B3.jpg'},
-  {name:'Йогурт натуральный', emoji:'🍶', unit:'шт', defaultQty:2, shelfDays:10, compartment:'fridge', photo:MDB_ING+'/Natural%20Yoghurt.png'},
-  {name:'Куриное филе', emoji:'🍗', unit:'г', defaultQty:500, shelfDays:3, compartment:'fridge', photo:MDB_ING+'/Chicken%20Breast.png'},
+  {name:'Йогурт натуральный', emoji:'🍶', unit:'шт', defaultQty:2, shelfDays:10, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Fresh_greek_yoghurt.jpg/500px-Fresh_greek_yoghurt.jpg'},
+  {name:'Йогурт греческий', emoji:'🥣', unit:'г', defaultQty:400, shelfDays:10, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Fresh_greek_yoghurt.jpg/500px-Fresh_greek_yoghurt.jpg'},
+  {name:'Лосось', emoji:'🐟', unit:'г', defaultQty:400, shelfDays:2, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Raw_salmon_fillets.jpg/500px-Raw_salmon_fillets.jpg'},
+  {name:'Куриное филе', emoji:'🍗', unit:'г', defaultQty:500, shelfDays:3, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Kycklingfil%C3%A9.jpg/500px-Kycklingfil%C3%A9.jpg'},
   {name:'Говядина', emoji:'🥩', unit:'г', defaultQty:500, shelfDays:3, compartment:'fridge', photo:MDB_ING+'/Beef.png'},
   {name:'Рыба (филе)', emoji:'🐟', unit:'г', defaultQty:400, shelfDays:2, compartment:'fridge', photo:MDB_ING+'/White%20Fish.png'},
   {name:'Треска (филе)', emoji:'🐟', unit:'г', defaultQty:400, shelfDays:180, compartment:'freezer', photo:MDB_ING+'/Cod.png'},
@@ -1842,9 +1858,9 @@ const productCatalog = [
   {name:'Авокадо', emoji:'🥑', unit:'шт', defaultQty:3, shelfDays:5, compartment:'fridge', photo:GSD_BASE+'/Fruit/Avocado/Avocado_Iconic.jpg'},
   {name:'Яблоки', emoji:'🍎', unit:'шт', defaultQty:5, shelfDays:14, compartment:'fridge', photo:GSD_BASE+'/Fruit/Apple/Royal-Gala/Royal-Gala_Iconic.jpg'},
   {name:'Орехи (грецкий/миндаль)', emoji:'🥜', unit:'г', defaultQty:150, shelfDays:90, compartment:'fridge', photo:MDB_ING+'/Walnuts.png'},
-  {name:'Мёд', emoji:'🍯', unit:'г', defaultQty:350, shelfDays:365, compartment:'fridge', photo:MDB_ING+'/Honey.png'},
+  {name:'Мёд', emoji:'🍯', unit:'г', defaultQty:350, shelfDays:365, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Runny_hunny.jpg/500px-Runny_hunny.jpg'},
   {name:'Красная икра', emoji:'🐠', unit:'г', defaultQty:100, shelfDays:14, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Lachskaviar%2C_Salmon_roe%2C_Red_caviar%2C_%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%B0%D1%8F_%D0%B8%D0%BA%D1%80%D0%B0_005.JPG/500px-Lachskaviar%2C_Salmon_roe%2C_Red_caviar%2C_%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%B0%D1%8F_%D0%B8%D0%BA%D1%80%D0%B0_005.JPG'},
-  {name:'Кефир', emoji:'🍶', unit:'мл', defaultQty:500, shelfDays:6, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Kefir_Ariani_bottles_in_Greece.jpg/500px-Kefir_Ariani_bottles_in_Greece.jpg'},
+  {name:'Кефир', emoji:'🍶', unit:'мл', defaultQty:500, shelfDays:6, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Kefir_pouring.jpg/500px-Kefir_pouring.jpg'},
   {name:'Филе индейки', emoji:'🍗', unit:'г', defaultQty:600, shelfDays:180, compartment:'freezer', photo:MDB_ING+'/Turkey.png'},
   {name:'Морской коктейль', emoji:'🦐', unit:'г', defaultQty:300, shelfDays:180, compartment:'freezer', photo:MDB_ING+'/Shrimp.png'},
   {name:'Замороженные ягоды', emoji:'🫐', unit:'г', defaultQty:250, shelfDays:180, compartment:'freezer', photo:MDB_ING+'/Blueberries.png'},
@@ -1945,14 +1961,18 @@ function findCatalog(name){
 // или "Отрубной хлеб" отличаются от каталожных "Твёрдый сыр"/"Хлеб отрубной" суффиксом
 // или порядком слов) — поэтому для поиска фото сравниваем по набору слов, без учёта чисел/%.
 function normalizeProductName(name){
-  return (name||'').toLowerCase().replace(/\d+%?/g, '').split(/\s+/).filter(Boolean).sort().join(' ');
+  return (name||'').toLowerCase().replace(/ё/g,'е').replace(/[^\p{L}\s]+/gu, ' ').split(/\s+/).filter(Boolean).sort().join(' ');
 }
 function findCatalogFuzzy(name){
   const exact = findCatalog(name);
   if(exact) return exact;
   const target = normalizeProductName(name);
   if(!target) return null;
-  return productCatalog.find(c => normalizeProductName(c.name) === target) || null;
+  const same = productCatalog.find(c => normalizeProductName(c.name) === target);
+  if(same) return same;
+  // «Мёд жидкий», «Молоко 2,5%»: если полного совпадения нет, подходит товар из одного первого слова.
+  const first = normalizeProductName((name||'').trim().split(/\s+/)[0]);
+  return (first && productCatalog.find(c => normalizeProductName(c.name) === first)) || null;
 }
 function productThumbHtml(p){
   const entry = findCatalogFuzzy(p.name);
@@ -2033,7 +2053,7 @@ function showScreen(name, push=true){
   screens.forEach(s => s.classList.toggle('active', s.id === 'screen-'+name));
   document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.nav === name));
   document.querySelectorAll('.side-item').forEach(b => b.classList.toggle('active', b.dataset.nav === name));
-  fab.style.display = (name === 'fridge' || name === 'home') ? 'flex' : 'none';
+  fab.style.display = ['home','fridge','recipes','diet','cart'].includes(name) ? 'flex' : 'none';
   document.querySelector('.main-col').scrollTop = 0;
   window.scrollTo(0, 0);
   if(push) history.push(name);
@@ -2073,13 +2093,16 @@ function openProduct(listName, idx, opts={}){
   const p = getArr(listName)[idx];
   if(!p) return;
   const days = daysUntil(p.expiresOn);
-  document.getElementById('product-hero').innerHTML = productThumbHtml(p);
+  // Обёртка даёт крупный значок по центру; без неё эмодзи оставался мелким в углу.
+  document.getElementById('product-hero').innerHTML = `<div class="hero-photo-media">${productThumbHtml(p)}</div>`;
   document.getElementById('product-name').textContent = p.name;
   const compartmentLabel = listName==='freezer' ? 'Морозилка' : 'Холодильник';
   document.getElementById('product-sub').textContent = (p.location && p.location !== compartmentLabel)
     ? `${compartmentLabel} · ${p.location}`
     : compartmentLabel;
   document.getElementById('product-qty').textContent = formatQty(p);
+  document.getElementById('use-product-qty').value = String(p.qtyNum).replace('.', ',');
+  document.getElementById('use-product-unit').textContent = p.unit || 'шт';
   const expEl = document.getElementById('product-exp');
   const isExpired = listName!=='freezer' && days<=0;
   expEl.textContent = listName==='freezer' ? '−18°C' : (isExpired?'срок истёк': `через ${expiryLabel(days)}`);
@@ -2172,7 +2195,7 @@ function updateSavedBanner(){
   const total = usedCount + wastedCount;
   const pct = total===0 ? 100 : Math.round(usedCount/total*100);
   document.getElementById('sum-saved-pct').textContent = pct+'%';
-  document.getElementById('saved-banner-text').textContent = `За месяц спасено ${usedWeightKg.toFixed(1)} кг еды`;
+  document.getElementById('saved-banner-text').textContent = `За месяц спасено ${usedWeightKg.toFixed(1).replace(/\.0$/,'').replace('.', ',')} кг еды`;
   document.getElementById('saved-banner-sub').textContent = total===0
     ? 'Отмечайте продукты «Использовано» или «Выброшено» — так считается экономия'
     : `Расчёт: использовано ${usedCount} из ${total} отмеченных продуктов (${pct}%) до истечения срока`;
@@ -2223,7 +2246,28 @@ function setLoadState(state){
 }
 window.addEventListener('online', () => { if(loadState === 'error' || loadState === 'stale') loadUserData(); });
 
+// Поиск по продуктам: прячет строки, в названии которых нет введённого текста.
+function applyStockSearch(){
+  const input = document.getElementById('stock-search');
+  const needle = (input ? input.value : '').trim().toLowerCase().replace(/ё/g, 'е');
+  const rows = document.querySelectorAll('#fridge-list .product-row');
+  let shown = 0;
+  rows.forEach(row => {
+    const name = (row.querySelector('.product-info .n')?.textContent || '').toLowerCase().replace(/ё/g, 'е');
+    const hit = !needle || name.includes(needle);
+    row.hidden = !hit;
+    if(hit) shown++;
+  });
+  const count = document.getElementById('stock-search-count');
+  if(count) count.textContent = needle ? (shown ? `Найдено: ${shown}` : 'Ничего не найдено. Очистите поиск.') : '';
+  return shown;
+}
+document.getElementById('stock-search').addEventListener('input', applyStockSearch);
 function renderFridgeList(compartment){
+  renderFridgeListRows(compartment);
+  applyStockSearch();
+}
+function renderFridgeListRows(compartment){
   if(!userDataLoaded) return; // до загрузки остаются серые заглушки
   const list = document.getElementById('fridge-list');
   const data = compartment === 'freezer' ? freezerData : fridgeData;
@@ -2263,8 +2307,8 @@ function recipePhotoHtml(r){
 }
 function recipeTileClass(r){ return 'ck-g-' + r.cuisine; }
 function urgencyBadgeHtml(r){
-  if(r.urgentDays == null || r.urgentDays > 4) return '';
-  return `<div style="font-size:0.6875rem; font-weight:700; color:var(--danger); margin-top:0.125rem;">🔥 Спасите: ${r.urgentItem} (${expiryLabel(r.urgentDays)})</div>`;
+  if(r.urgentDays == null || r.urgentDays > 2) return ''; // только то, что правда скоро испортится
+  return `<div class="eat-soon">Пора съесть: ${escapeHtml(r.urgentItem)} · ${expiryLabel(r.urgentDays)}</div>`;
 }
 function renderSuggestRow(){
   const cookable = computeCookable();
@@ -2336,7 +2380,7 @@ function ckRenderFilters(){
 function ckCard(r){
   const badge = r.m.missing === 0 ? '<span class="ck-badge ok">✓ Всё есть</span>'
     : r.m.missing <= 3 ? `<span class="ck-badge miss">Не хватает ${r.m.missing}</span>` : '';
-  const save = r.m.urgent ? `<div class="ck-save">🔥 Спасёт: ${ckEsc(r.m.urgent.p.name)} · ${ckSoon(r.m.urgent.days)}</div>` : '';
+  const save = r.m.urgent ? `<div class="ck-save">Пора съесть: ${ckEsc(r.m.urgent.p.name)} · ${ckSoon(r.m.urgent.days)}</div>` : '';
   return `<div class="ck-card" data-recipe="${r.id}" role="button" tabindex="0" aria-label="${ckEsc(r.title)}">
     <div class="ck-ph ${recipeTileClass(r)}">${recipePhotoHtml(r)}${badge}<span class="ck-cz" aria-hidden="true">${RECIPE_CUISINES[r.cuisine].split(' ')[0]}</span></div>
     <div class="ck-bd"><div class="t">${ckEsc(r.title)}</div><div class="s">⏱ ${r.min} мин · ≈ ${r.kcal} ккал</div>${save}</div>
@@ -2373,7 +2417,7 @@ function renderRecipesList(){
   document.getElementById('ck-hero').innerHTML = best ? `<div class="ck-hero" data-recipe="${best.id}" role="button" tabindex="0">
       <div class="ph ${recipeTileClass(best)}">${recipePhotoHtml(best)}</div>
       <div class="bd"><span class="k">Лучше всего сейчас</span><div class="t">${ckEsc(best.title)}</div>
-        <div class="why">${best.m.urgent ? `🔥 Спасёт ${ckEsc(best.m.urgent.p.name)} — истекает ${ckSoon(best.m.urgent.days)}` : '✓ Всё есть дома'} · ${best.min} мин</div></div>
+        <div class="why">${best.m.urgent ? `Пора съесть: ${ckEsc(best.m.urgent.p.name)}, ${ckSoon(best.m.urgent.days)}` : 'Всё есть дома'} · ${best.min} мин</div></div>
     </div>` : '';
   const grid = list.filter(r => r !== best);
   document.getElementById('ck-count').textContent = list.length
@@ -2939,9 +2983,32 @@ document.getElementById('save-edit-btn').addEventListener('click', ()=>{
   openProduct(currentProduct.list, currentProduct.idx, {push:false});
 });
 
+// Сколько использовать: пустое поле, 0 или больше остатка не отправляем.
+// Всё количество — продукт уходит из списка; часть — остаток остаётся.
+function useAmountFrom(value, available){
+  const n = parseFloat(String(value).replace(',', '.'));
+  if(!(n > 0) || n > available + 1e-9) return null;
+  return Math.min(n, available);
+}
 document.getElementById('use-product-btn').addEventListener('click', ()=>{
   if(!currentProduct) return;
   const arr = getArr(currentProduct.list);
+  const current = arr[currentProduct.idx];
+  if(!current) return;
+  const amount = useAmountFrom(document.getElementById('use-product-qty').value, current.qtyNum);
+  if(amount === null){ showToast('Укажите количество больше нуля и не больше остатка', true); return; }
+  if(amount < current.qtyNum){
+    const kg = estimateKg({qtyNum: amount, unit: current.unit});
+    usedWeightKg += kg;
+    const pending = dbLogFoodEvent(current, 'used', kg, amount);
+    current.qtyNum = +(current.qtyNum - amount).toFixed(3);
+    dbSaveStats();
+    updateSummary();
+    renderFridgeList(currentCompartment);
+    offerUndo(`«${current.name}»: использовано ${amount} ${current.unit}`, pending);
+    openProduct(currentProduct.list, currentProduct.idx, {push:false});
+    return;
+  }
   const [item] = arr.splice(currentProduct.idx, 1);
   currentProduct = null;
   const kg = estimateKg(item);
@@ -4480,6 +4547,26 @@ function addMissingToCart(name){
   }
   return null;
 }
+// Своя позиция в покупки: название и количество из формы на экране «Покупки».
+function cartDraftFrom(name, qty, unit){
+  const n = String(name || '').trim().slice(0, 160);
+  const amount = parseFloat(String(qty).replace(',', '.'));
+  if(!n || !(amount > 0)) return null;
+  return {name: n, qtyNum: amount, unit: unit || 'шт'};
+}
+document.getElementById('cart-add-form').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const nameEl = document.getElementById('cart-add-name'), qtyEl = document.getElementById('cart-add-qty'), unitEl = document.getElementById('cart-add-unit');
+  const draft = cartDraftFrom(nameEl.value, qtyEl.value, unitEl.value);
+  if(!draft){ showToast('Введите название и количество больше нуля', true); return; }
+  const entry = findCatalog(draft.name);
+  const item = {...draft, emoji: entry ? entry.emoji : '🛒'};
+  cartData.push(item);
+  renderCart(); updateCartBadge();
+  nameEl.value = ''; qtyEl.value = '1';
+  const res = await dbInsertCart(item);
+  if(res) showToast('Добавлено в покупки');
+});
 // Что нужно на неделю по текущему меню (с заменами), а не по фиксированному списку.
 function weekRequiredItems(){
   const profile = getCurrentProfile();
@@ -4548,8 +4635,8 @@ document.getElementById('low-stock-cart-btn').addEventListener('click', ()=>{
   if(!lastLowStockMissing.length) return;
   const added = lastLowStockMissing.map(m => addMissingToCart(m.name)).filter(Boolean);
   renderCart();
-  if(added.length) toastWhenSaved(added, `Добавлено в корзину: ${added.length}`);
-  else showToast('Всё это уже в корзине');
+  if(added.length) toastWhenSaved(added, `Добавлено в покупки: ${added.length}`);
+  else showToast('Всё это уже в покупках');
 });
 
 /* ===================== CART ===================== */
@@ -4590,7 +4677,7 @@ function renderCart(){
     list.innerHTML = cartData.map((p, idx) => `
       <div class="product-row">
         <div class="product-thumb">${productThumbHtml(p)}</div>
-        <div class="product-info"><div class="n">${p.name}</div><div class="q">${formatQty(p)}</div></div>
+        <div class="product-info"><div class="n">${escapeHtml(p.name)}</div><div class="q">${escapeHtml(formatQty(p))}</div></div>
         <a class="cart-arbuz" href="${arbuzSearchUrl(p.name)}" target="_blank" rel="noopener" aria-label="Найти «${escapeHtml(p.name)}» на Arbuz">Arbuz ↗</a>
         <button data-bought="${idx}" class="cart-bought">Куплено</button>
       </div>`).join('');
@@ -5360,10 +5447,13 @@ async function dbBuyCart(cartItem, newItem, compartment){
   return res;
 }
 async function dbSaveStats(){ /* server keeps food_stats */ }
-async function dbLogFoodEvent(item, action, qtyKg){
+async function dbLogFoodEvent(item, action, qtyKg, amount){
   if(!item._id || !item._row) return notSavedYet();
-  return stockOp(action === 'wasted' ? 'wasted' : 'used', {id:item._id, amount:item._row.qty_num,
+  const res = await stockOp(action === 'wasted' ? 'wasted' : 'used', {id:item._id, amount: amount ?? item._row.qty_num,
     expected_qty:item._row.qty_num, expected_unit:item._row.unit});
+  // Часть продукта: сервер вернул новый остаток, следующая операция сверяется с ним.
+  if(res && amount != null) item._row = rowFrom(res.data, 'fridge_items', item._id) || item._row;
+  return res;
 }
 
 /* ---- «Отменить» после действия со складом и защита от двойного нажатия ---- */
@@ -6440,5 +6530,6 @@ if(!window.sfBooted) document.body.insertAdjacentHTML('beforeend', '<div class="
 <script src="/quick-add/parse.js"></script>
 <script src="/quick-add/ui.js"></script>
 <script src="/ux/device-layout.js" defer></script>
+<script src="/ux/fresh.js" defer></script>
 </body>
 </html>
