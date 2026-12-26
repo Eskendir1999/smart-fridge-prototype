@@ -1,0 +1,101 @@
+/* Smart Fridge · device layouts (iPhone, iPhone Duo, iPad 13")
+   Presentation only. Layout follows size classes, not the user agent:
+   - phone           < 600px wide (iPhone, iPhone Duo folded, iPad Slide Over)
+   - phone landscape ≥ 600px wide but < 500px tall (iPhone on its side)
+   - fold            600–1023px wide, ≥ 500px tall (iPhone Duo unfolded, iPad mini/11" portrait, Split View)
+   - tablet          ≥ 1024px wide, ≥ 500px tall (iPad 13" in both orientations, desktop)
+   ux/device-layout.js mirrors these classes in html[data-sf-device]. */
+
+/* The shortcut hint is only for iPad 13" and desktop. */
+.sf-shortcuts{display:none}
+
+/* ---------- Shared shell for the rail (phone landscape + fold) ---------- */
+@media (min-width:600px) and (max-width:1023px) and (min-height:500px),
+       (min-width:600px) and (max-height:499px){
+  #app{flex-direction:row}
+  .bottom-nav{display:none}
+  .mobile-brand{display:none!important}
+  .main-col{flex:1;min-width:0;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+  .screen{padding-bottom:2rem}
+  .fab{bottom:calc(24px + var(--safe-b))}
+  .toast{bottom:calc(24px + var(--safe-b))}
+  .undo-bar{bottom:calc(96px + var(--safe-b))}
+  /* No bottom tabs here, so nothing has to float above them. */
+  .ck-cta{bottom:0}
+  #screen-dietitian .dietitian-input-row{position:sticky;bottom:0;z-index:5;background:var(--bg)}
+  #screen-dietitian .dietitian-messages{padding-bottom:1rem}
+  /* Navigation rail: icon over label, like the iPadOS compact sidebar. */
+  .sidebar{display:flex;flex-direction:column;align-items:stretch;width:calc(88px + var(--safe-l));flex-shrink:0;background:var(--surface);border-right:1px solid var(--line);padding:calc(1rem + var(--safe-t)) .375rem calc(1rem + var(--safe-b)) calc(.375rem + var(--safe-l));gap:.25rem;overflow-y:auto}
+  .sidebar .brand{font-size:0;padding:0 0 .75rem;text-align:center}
+  .sidebar .brand::first-letter{font-size:1.5rem}
+  .sidebar .side-item{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.125rem;min-height:56px;padding:.375rem .125rem;border-radius:var(--radius-sm);background:none;border:none;color:var(--ink-soft);font-family:'Inter',sans-serif;font-size:.6875rem;font-weight:600;line-height:1.2;text-align:center}
+  .sidebar .side-item > span:first-child{font-size:1.25rem}
+  .sidebar .side-item.active{background:var(--fresh-soft);color:var(--fresh)}
+  .sidebar .divider{height:1px;background:var(--line);margin:.375rem .5rem}
+}
+/* Phone on its side: tighter rail, no room for split panes. */
+@media (min-width:600px) and (max-height:499px){
+  .sidebar{width:calc(72px + var(--safe-l))}
+  .sidebar .side-item{min-height:48px}
+  .sidebar .brand{display:none}
+}
+
+/* ---------- iPhone Duo unfolded (and other mid-size windows) ---------- */
+@media (min-width:600px) and (max-width:1023px) and (min-height:500px){
+  .hscroll,.suggest-row,.day-pills{padding-left:1.5rem}
+  .section,.slider-block,.fridge-list{padding-left:1.5rem;padding-right:1.5rem}
+  .topbar{padding-left:1.5rem;padding-right:1.5rem}
+  /* Wide passport screen: products in two columns, home in two columns. */
+  .fridge-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));align-content:start;gap:.625rem}
+  #screen-home.active{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start}
+  #screen-home > *{grid-column:1/-1;min-width:0}
+  #screen-home .hscroll{margin:0;padding-left:0;padding-right:0}
+  #screen-home > .section:has(#expiring-row){grid-column:1;grid-row:4}
+  #screen-home > .section:has(#home-meals-row){grid-column:2;grid-row:4}
+  .sheet{max-width:520px}
+}
+
+/* ---------- iPad 13": sidebar, wide panes, keyboard ---------- */
+@media (min-width:1024px) and (min-height:500px){
+  .sidebar .sf-shortcuts{display:block;margin-top:auto;padding:.875rem .625rem 0;border-top:1px solid var(--line);font-size:.75rem;line-height:1.7;color:var(--ink-soft)}
+  .sidebar .sf-shortcuts b{font-weight:700;color:var(--ink)}
+  .sidebar .sf-shortcuts kbd{font-family:'Inter',sans-serif;font-size:.6875rem;font-weight:700;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 .3rem;color:var(--ink)}
+}
+@media (hover:hover) and (pointer:fine){
+  .product-row:hover,.expire-card:hover,.suggest-card:hover,.recipe-card:hover{border-color:#b9c7bd}
+  .sidebar .side-item:not(.active):not(:disabled):hover{background:var(--bg)}
+}
+
+/* ---------- Cart badge on the rail and sidebar (bottom tabs already have one) ---------- */
+.sidebar .side-item[data-sf-badge]::after{content:attr(data-sf-badge);position:absolute;top:.25rem;right:.875rem;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--danger);color:#fff;font-size:.625rem;font-weight:700;line-height:16px;text-align:center}
+@media (min-width:1024px){ .sidebar .side-item{position:relative} .sidebar .side-item[data-sf-badge]::after{position:static;margin-left:auto} }
+
+/* ---------- List + detail (fold and tablet): products stay visible next to the card ---------- */
+html[data-sf-split] .main-col{display:grid;grid-template-columns:minmax(280px,.9fr) minmax(0,1.1fr);grid-template-rows:100%}
+html[data-sf-split] .main-col > .screen{height:100dvh;min-height:0;overflow-y:auto}
+html[data-sf-split] #screen-fridge{display:block;border-right:1px solid var(--line)}
+html[data-sf-split] #screen-fridge .fridge-list{display:flex;flex-direction:column;gap:.5rem}
+html[data-sf-split] #screen-fridge .suggest-row,html[data-sf-split] #screen-fridge > .section{display:none}
+html[data-sf-split] #fridge-list .product-row[aria-current="true"]{border-color:var(--fresh);background:var(--fresh-soft)}
+html[data-sf-split] .fab{display:none!important}
+@media (min-width:1024px){ html[data-sf-split] .main-col{grid-template-columns:minmax(340px,1fr) minmax(0,1.25fr)} }
+
+/* iPhone Duo hinge: when the browser reports two side-by-side viewport segments,
+   align the split with the fold so no row is cut by the crease. */
+@media (horizontal-viewport-segments:2){
+  html[data-sf-split] .main-col{grid-template-columns:calc(env(viewport-segment-width 0 0, 50vw) - 88px) minmax(0,1fr);column-gap:calc(env(viewport-segment-left 1 0, 50vw) - env(viewport-segment-right 0 0, 50vw))}
+}
+
+/* ---------- iPad 13" landscape: shopping list as a permanent inspector ---------- */
+html[data-sf-inspector] .main-col{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:100%}
+html[data-sf-inspector] .main-col > .screen{height:100dvh;min-height:0;overflow-y:auto}
+html[data-sf-inspector] #screen-cart{display:block;border-left:1px solid var(--line);background:var(--surface)}
+html[data-sf-inspector] #screen-cart .topbar h1{font-size:1.375rem}
+html[data-sf-inspector] #screen-cart .section,html[data-sf-inspector] #screen-cart .fridge-list{padding-left:1.25rem;padding-right:1.25rem}
+html[data-sf-inspector] #screen-cart .fridge-list{display:flex;flex-direction:column;gap:.5rem}
+html[data-sf-inspector] .fab{right:calc(384px + var(--safe-r))}
+html[data-sf-inspector] .sidebar .side-item[data-nav="cart"]{display:none}
+
+@media (prefers-reduced-motion:reduce){
+  html[data-sf-split] .screen,html[data-sf-inspector] .screen{animation:none!important}
+}

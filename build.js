@@ -23,6 +23,7 @@ fs.copyFileSync(path.join(srcDir, 'widgets.html'), path.join(distDir, 'widgets.h
 fs.cpSync(path.join(srcDir, 'quick-add'), path.join(distDir, 'quick-add'), { recursive: true });
 fs.cpSync(path.join(srcDir, 'nutrition'), path.join(distDir, 'nutrition'), { recursive: true });
 fs.cpSync(path.join(srcDir, 'recipes'), path.join(distDir, 'recipes'), { recursive: true });
+fs.cpSync(path.join(srcDir, 'ux'), path.join(distDir, 'ux'), { recursive: true });
 
 // Скрипт для Scriptable получает те же публичные ключи Supabase, что и веб-версия.
 fs.mkdirSync(path.join(distDir, 'scriptable'), { recursive: true });

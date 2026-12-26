@@ -64,7 +64,7 @@ npm install
 npm test
 ```
 
-Тесты не ходят в настоящую базу: они поднимают Postgres в памяти (PGlite) и применяют к нему SQL-файлы репозитория. Сейчас проходят 66 проверок из 67, ещё одна помечена `todo`: выбор приёма пищи и кухни в боте пока не перенесён.
+Тесты не ходят в настоящую базу: они поднимают Postgres в памяти (PGlite) и применяют к нему SQL-файлы репозитория. Сейчас проходит 81 проверка из 82, ещё одна помечена `todo`: выбор приёма пищи и кухни в боте пока не перенесён.
 
 Если `npm install` падает на пакете `apn` (он тянет архив с GitHub, и некоторые сети его блокируют), поставьте нужное для тестов в отдельную папку:
 
@@ -72,6 +72,13 @@ npm test
 mkdir -p /tmp/sf-deps
 npm install --prefix /tmp/sf-deps @electric-sql/pglite@0.5.14 @supabase/supabase-js@2 web-push@3
 NODE_PATH=/tmp/sf-deps/node_modules npm test
+```
+
+Раскладки на разных экранах проверяет отдельный тест в Chrome (нужен `playwright`, в обходном пути добавьте `playwright@1.64.1`):
+
+```bash
+npm run build
+CHROME_PATH=/usr/bin/google-chrome npm run test:device-browser
 ```
 
 ## Переменные окружения

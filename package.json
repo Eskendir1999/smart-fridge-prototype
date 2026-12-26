@@ -4,7 +4,8 @@
   "version": "1.0.0",
   "scripts": {
     "build": "node build.js",
-    "test": "node --test --test-concurrency=2 tests/*.test.cjs"
+    "test": "node --test --test-concurrency=2 tests/*.test.cjs",
+    "test:device-browser": "node tests/device-layout-browser.cjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",
@@ -12,6 +13,7 @@
     "web-push": "^3.6.7"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.5.14"
+    "@electric-sql/pglite": "0.5.14",
+    "playwright": "1.64.1"
   }
 }
