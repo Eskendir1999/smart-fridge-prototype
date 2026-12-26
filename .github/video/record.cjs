@@ -33,33 +33,34 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));const log=(...a)=>console.log(n
     try{await run(page);}catch(e){log('step failed',name,e.message.split('\n')[0]);}await context.close();log('closed',name);
   }
   const nav=(page,n)=>page.evaluate(n=>{const b=[...document.querySelectorAll('[data-nav="'+n+'"]')].find(x=>x.offsetParent);b&&b.click();},n);
+  const row=(page,t)=>page.locator('#fridge-list .product-row[data-list]',{hasText:t}).first();
   await session('phone',{width:402,height:874},{video:true},async page=>{
-    await sleep(2600);await page.screenshot({path:path.join(out,'phone-home.png')});
-    for(let i=0;i<6;i++){await page.mouse.wheel(0,140);await sleep(260);} await sleep(900);await page.screenshot({path:path.join(out,'phone-home-meals.png')});
-    await page.mouse.wheel(0,-2000);await sleep(500);
-    await nav(page,'fridge');await sleep(1400);
+    await sleep(3200);await page.screenshot({path:path.join(out,'phone-home.png')});
+    for(let i=0;i<6;i++){await page.mouse.wheel(0,150);await sleep(260);} await sleep(1200);await page.screenshot({path:path.join(out,'phone-home-meals.png')});
+    await page.mouse.wheel(0,-3000);await sleep(500);
+    await nav(page,'fridge');await sleep(1800);await page.screenshot({path:path.join(out,'phone-products.png')});
     await page.click('#stock-search');await page.keyboard.type('мол',{delay:180});await sleep(1300);await page.screenshot({path:path.join(out,'phone-search.png')});
     await page.fill('#stock-search','');await page.dispatchEvent('#stock-search','input');await sleep(700);
-    await page.locator('#fridge-list .product-row[data-list]').first().click();await sleep(1300);
-    await page.fill('#use-product-qty','0.5');await sleep(1200);await page.screenshot({path:path.join(out,'phone-product.png')});
+    await row(page,'Молоко').click();await sleep(1800);
+    await page.fill('#use-product-qty','0,5');await sleep(1000);await page.screenshot({path:path.join(out,'phone-product.png')});
     await page.click('#screen-product [data-back]');await sleep(800);
     await nav(page,'cart');await sleep(1300);await page.click('#cart-add-name');await page.keyboard.type('Хлеб',{delay:160});await sleep(1000);await page.screenshot({path:path.join(out,'phone-cart.png')});
     await nav(page,'home');await sleep(1200);
     await page.click('#fab');await sleep(1500);await page.screenshot({path:path.join(out,'phone-add-sheet.png')});
     await page.click('#sheet-cancel');await sleep(900);
-    await nav(page,'recipes');await sleep(1800);await page.screenshot({path:path.join(out,'phone-recipes.png')});
+    await nav(page,'recipes');await sleep(2600);await page.screenshot({path:path.join(out,'phone-recipes.png')});
+    for(let i=0;i<5;i++){await page.mouse.wheel(0,220);await sleep(300);} await sleep(1500);await page.screenshot({path:path.join(out,'phone-recipes-2.png')});
     await nav(page,'home');await sleep(1500);
   });
   await session('ipad',{width:1194,height:834},{video:true},async page=>{
-    await sleep(2400);await page.screenshot({path:path.join(out,'ipad-home.png')});
+    await sleep(3000);await page.screenshot({path:path.join(out,'ipad-home.png')});
     await nav(page,'fridge');await sleep(1200);
-    await page.locator('#fridge-list .product-row[data-list]').nth(2).click();await sleep(1500);await page.screenshot({path:path.join(out,'ipad-product.png')});
-    await page.click('#fab').catch(()=>{});await sleep(1400);await page.screenshot({path:path.join(out,'ipad-add-sheet.png')});
-    await page.keyboard.press('Escape');await page.click('#sheet-cancel').catch(()=>{});await sleep(800);
+    await row(page,'Куриное').click();await sleep(1800);await page.screenshot({path:path.join(out,'ipad-product.png')});
+    await nav(page,'recipes');await sleep(2500);await page.screenshot({path:path.join(out,'ipad-recipes.png')});
     await nav(page,'home');await sleep(1600);
   });
   await session('reduced',{width:402,height:874},{reduced:true},async page=>{
-    await sleep(600);await page.screenshot({path:path.join(out,'phone-reduced-motion.png')});
+    await sleep(1500);await page.screenshot({path:path.join(out,'phone-reduced-motion.png')});
     const anim=await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').length);
     fs.writeFileSync(path.join(out,'reduced-motion.txt'),'running animations with reduced motion: '+anim+'\nmotion class: '+await page.evaluate(()=>document.documentElement.classList.contains('fresh-motion'))+'\n');
   });
