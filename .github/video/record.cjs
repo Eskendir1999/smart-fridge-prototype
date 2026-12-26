@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const http=require('node:http');const fs=
 const {createStockDb,user,household}=require('../../tests/helpers/stock-db.cjs');
 const root=path.join(__dirname,'..','..');const out=process.env.OUT||path.join(root,'video-out');fs.mkdirSync(out,{recursive:true});
 const day=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));const log=(...a)=>console.log(new Date().toISOString().slice(11,19),...a);
 (async()=>{
   const f=await createStockDb();
   const items=[['Молоко 2,5%','🥛',1,'л',2],['Йогурт греческий','🥣',400,'г',1],['Куриное филе','🍗',600,'г',3],['Яйца','🥚',10,'шт',9],['Помидоры','🍅',500,'г',4],['Огурцы','🥒',400,'г',5],['Сыр твёрдый','🧀',250,'г',14],['Авокадо','🥑',2,'шт',2],['Лосось','🐟',350,'г',2],['Мёд жидкий','🍯',300,'г',90]];
@@ -20,7 +20,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   }catch(e){res.statusCode=500;res.end(e.message);}});
   await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
   const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined});
-  async function session(name,vp,opts,run){
+  async function session(name,vp,opts,run){log('session',name);
     const context=await browser.newContext({viewport:vp,deviceScaleFactor:2,hasTouch:vp.width<900,reducedMotion:opts.reduced?'reduce':'no-preference',serviceWorkers:'block',recordVideo:opts.video?{dir:path.join(out,name),size:vp}:undefined,locale:'ru-RU'});
     await context.route('**/*',async route=>{const r=route.request(),u=r.url();
       if(u.startsWith(base))return route.continue();
@@ -29,8 +29,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
       return route.fulfill({contentType:'application/javascript',body:''});});
     const page=await context.newPage();page.on('pageerror',e=>console.log('PAGEERROR',name,e.message));
     await page.addInitScript(uid=>localStorage.setItem('sf_onboarding_seen_'+uid,'1'),user);
-    await page.goto(base);await page.waitForFunction(()=>typeof userDataLoaded!=='undefined'&&userDataLoaded);
-    await run(page);await context.close();
+    log('goto');await page.goto(base,{waitUntil:'domcontentloaded',timeout:20000});log('loaded');await page.waitForFunction(()=>typeof userDataLoaded!=='undefined'&&userDataLoaded);
+    try{await run(page);}catch(e){log('step failed',name,e.message.split('\n')[0]);}await context.close();log('closed',name);
   }
   const nav=(page,n)=>page.evaluate(n=>{const b=[...document.querySelectorAll('[data-nav="'+n+'"]')].find(x=>x.offsetParent);b&&b.click();},n);
   await session('phone',{width:402,height:874},{video:true},async page=>{
@@ -63,5 +63,5 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
     const anim=await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').length);
     fs.writeFileSync(path.join(out,'reduced-motion.txt'),'running animations with reduced motion: '+anim+'\nmotion class: '+await page.evaluate(()=>document.documentElement.classList.contains('fresh-motion'))+'\n');
   });
-  await browser.close();server.close();await f.db.close();console.log('done');
-})().catch(e=>{console.error(e);process.exitCode=1;});
+  await browser.close();log('done');process.exit(0);
+})().catch(e=>{console.error(e);process.exit(1);});
