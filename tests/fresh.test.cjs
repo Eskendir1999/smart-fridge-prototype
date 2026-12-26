@@ -77,34 +77,70 @@ test('product search hides rows without the typed text and says when nothing is 
   assert.ok(rows.every(r => !r.hidden));
 });
 
-test('new look is loaded after the device layouts and every animation respects reduced motion', () => {
+test('new look is loaded after the device layouts and motion respects «Уменьшение движения»', () => {
   assert.ok(html.indexOf('/ux/fresh.css') > html.indexOf('/ux/device-layout.css'));
   assert.ok(html.indexOf('/ux/fresh.js') > html.indexOf('/ux/device-layout.js'));
-  const motion = css.slice(css.indexOf('@media (prefers-reduced-motion:no-preference)'));
-  const outside = css.slice(0, css.indexOf('@media (prefers-reduced-motion:no-preference)'));
-  assert.ok(!/animation\s*:/.test(outside), 'no animation outside the no-preference block');
+  const block = start => { const i = css.indexOf(start); let d = 0; for(let k = css.indexOf('{', i); k < css.length; k++){ if(css[k] === '{') d++; else if(css[k] === '}' && !--d) return css.slice(i, k + 1); } };
+  const motion = block('@media (prefers-reduced-motion:no-preference)');
+  const calm = block('@media (prefers-reduced-motion:reduce)');
+  const outside = css.replace(motion, '').replace(calm, '');
+  assert.ok(!/animation\s*:/.test(outside), 'no animation outside the two motion blocks');
   assert.ok(/fresh-enter[^}]*animation/.test(motion));
-  assert.ok(css.includes('@media (prefers-reduced-motion:reduce)'));
+  const calmNames = [...calm.matchAll(/animation\s*:\s*([\w-]+)/g)].map(m => m[1]);
+  assert.ok(calmNames.length && calmNames.every(n => n === 'freshFade'), 'reduced motion only fades');
+  const fade = css.slice(css.indexOf('@keyframes freshFade'), css.indexOf('}', css.indexOf('}', css.indexOf('@keyframes freshFade')) + 1));
+  assert.ok(!/transform/.test(fade), 'fade has no movement');
   assert.ok(js.includes("matchMedia('(prefers-reduced-motion: reduce)')"));
 });
 
-test('dish photos come only from the credited open-licence list', () => {
+test('dish and product photos are credited, open-licence and match the dish', () => {
   const credits = fs.readFileSync(path.join(__dirname, '../PHOTO-CREDITS.md'), 'utf8');
   const support = fs.readFileSync(path.join(__dirname, '../support.html'), 'utf8');
-  const files = [...js.matchAll(/file:'([^']+)'/g)].map(m => m[1]);
-  assert.ok(files.length >= 3);
-  for(const f of files){
-    const page = decodeURIComponent(f.split('/').pop());
-    assert.ok(credits.includes(page), 'credited in PHOTO-CREDITS.md: ' + page);
+  const data = fs.readFileSync(path.join(__dirname, '../recipes/data.js'), 'utf8');
+  const rows = credits.split('\n').filter(l => l.startsWith('| ') && l.includes('commons.wikimedia.org'));
+  assert.ok(rows.length >= 30, 'credited photos: ' + rows.length);
+  const usedFiles = new Set([...(data + html).matchAll(/upload\.wikimedia\.org\/wikipedia\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/'"]+)/g)].map(m => decodeURIComponent(m[1])));
+  for(const row of rows){
+    const [, what, author, licence, page] = row.split('|').map(x => x.trim());
+    assert.ok(what && author, row);
+    assert.match(licence, /^(CC0|Public domain|CC BY(-SA)? \d\.\d)$/, 'open licence: ' + row);
+    const file = decodeURIComponent(page.split('File:')[1]);
+    assert.ok(usedFiles.has(file), 'used in the app: ' + file);
     assert.ok(support.includes(page), 'credited in support.html: ' + page);
   }
+  // The photos the review caught as wrong are gone: salmon on the avocado-egg salad, mango as berry smoothie,
+  // drumsticks for grilled fillet, lettuce for greek salad, a branded chicken package, a branded kefir bottle.
+  for(const wrong of ['1549542994.jpg', 'pjbaq11784731571.jpg', 'cj56fs1762340001.jpg', '6awyvm1782685205.jpg']) assert.ok(!data.includes(wrong), wrong);
+  for(const wrong of ['Chicken%20Breast.png', 'Kefir_Ariani_bottles']) assert.ok(!html.includes(wrong), wrong);
+});
+
+test('a diet meal card borrows the photo of the recipe with the same name', () => {
   const ctx = vm.createContext({ document: { documentElement: { classList: { toggle(){} } }, readyState: 'loading', addEventListener(){} },
-    window: { matchMedia: () => ({ matches: false }) }, globalThis: {} });
+    window: { matchMedia: () => ({ matches: false }) },
+    RECIPES: [{ title: 'Шакшука', photo: 'https://upload.wikimedia.org/x.jpg' }, { title: 'Борщ' }] });
   ctx.globalThis = ctx;
   vm.runInContext(js, ctx);
-  assert.equal(ctx.sfFresh.photoFor('Греческий салат с курицей').alt, 'Греческий салат');
-  assert.equal(ctx.sfFresh.photoFor('Шакшука').alt, 'Шакшука в сковороде');
-  assert.equal(ctx.sfFresh.photoFor('Борщ'), null);
+  assert.equal(ctx.sfFresh.photoFor('шакшука ').src, 'https://upload.wikimedia.org/x.jpg');
+  assert.equal(ctx.sfFresh.photoFor('Борщ'), null, 'no photo, no guess');
+  assert.equal(ctx.sfFresh.photoFor('Шакшука с сыром'), null, 'only the same dish');
+});
+
+test('tabs have labels and one icon set; «Сканировать» moves into the + menu on the phone', () => {
+  for(const name of ['home', 'fridge', 'vision', 'diet', 'recipes', 'cart', 'profile']){
+    assert.ok(new RegExp(`\\b${name}:\\s*\``).test(js), 'icon for ' + name);
+  }
+  assert.ok(/\.bottom-nav \[data-nav="vision"\]\{ display:none; \}/.test(css));
+  assert.ok(!/\.nav-item\{[^}]*font-size:0/.test(css), 'inactive tabs keep their labels');
+  assert.ok(html.includes('id="fab" data-mode="meal" aria-label="Добавить"'));
+  assert.ok(html.includes("['home','fridge','recipes','diet','cart'].includes(name)"), '+ on every main tab');
+});
+
+test('product card puts «Использовать» first and takes a comma decimal', () => {
+  const i = html.indexOf('id="use-product-btn"'), e = html.indexOf('id="edit-open-btn"');
+  assert.ok(i > 0 && e > i, '«Использовать» before «Изменить»');
+  assert.ok(/class="primary-btn" id="use-product-btn"/.test(html));
+  assert.ok(html.includes('id="use-product-qty" type="text" inputmode="decimal"'));
+  assert.ok(fn('openProduct').includes("String(p.qtyNum).replace('.', ',')"));
 });
 
 test('product card shows its picture large and centred', () => {

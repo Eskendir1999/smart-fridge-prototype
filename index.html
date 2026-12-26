@@ -888,14 +888,14 @@ img{ animation:imgFadeIn .25s ease; }
 
   <nav class="sidebar">
     <div class="brand">🧊 Smart Fridge</div>
-    <button class="side-item active" data-nav="home"><span>🏠</span>Сегодня</button>
-    <button class="side-item" data-nav="fridge"><span>🥬</span>Продукты</button>
-    <button class="side-item" data-nav="vision"><span>📷</span>Сканировать</button>
-    <button class="side-item" data-nav="diet"><span>🥗</span>Диета</button>
-    <button class="side-item" data-nav="recipes"><span>📖</span>Рецепты</button>
-    <button class="side-item" data-nav="cart"><span>🛒</span>Покупки</button>
+    <button class="side-item active" data-nav="home"><span aria-hidden="true">🏠</span>Сегодня</button>
+    <button class="side-item" data-nav="fridge"><span aria-hidden="true">🥬</span>Продукты</button>
+    <button class="side-item" data-nav="vision"><span aria-hidden="true">📷</span>Сканировать</button>
+    <button class="side-item" data-nav="diet"><span aria-hidden="true">🥗</span>Диета</button>
+    <button class="side-item" data-nav="recipes"><span aria-hidden="true">📖</span>Рецепты</button>
+    <button class="side-item" data-nav="cart"><span aria-hidden="true">🛒</span>Покупки</button>
     <div class="divider"></div>
-    <button class="side-item" data-nav="profile"><span>👤</span>Профиль</button>
+    <button class="side-item" data-nav="profile"><span aria-hidden="true">👤</span>Профиль</button>
   </nav>
 
   <div class="main-col">
@@ -908,7 +908,7 @@ img{ animation:imgFadeIn .25s ease; }
           <div class="greeting">Доброе утро</div>
           <h1>Хозяин</h1>
         </div>
-        <div class="avatar" id="home-avatar" data-nav="profile" style="cursor:pointer">Х</div>
+        <button type="button" class="avatar" id="home-avatar" data-nav="profile" aria-label="Профиль" style="cursor:pointer">Х</button>
       </div>
       <div data-load-notice aria-live="polite"></div>
 
@@ -918,7 +918,7 @@ img{ animation:imgFadeIn .25s ease; }
           <div class="summary-divider"></div>
           <div><div class="num" id="sum-expiring">3</div><div class="label">истекают</div></div>
           <div class="summary-divider"></div>
-          <div><div class="num" id="sum-saved-pct">92%</div><div class="label">сохранено</div></div>
+          <div><div class="num" id="sum-saved-pct">92%</div><div class="label">съедено вовремя</div></div>
         </div>
         <div class="skeleton" style="height:4.875rem" id="summary-skel"></div>
       </div>
@@ -934,14 +934,14 @@ img{ animation:imgFadeIn .25s ease; }
         </div>
       </div>
 
-      <div class="section" id="low-stock-section" style="display:none">
-        <div class="section-head"><h2>Заканчивается</h2><button class="link" id="low-stock-cart-btn">В корзину</button></div>
-        <div class="chip-row" id="low-stock-row"></div>
+      <div class="section">
+        <div class="section-head"><h2>Приготовить сейчас</h2><button class="link" data-nav="recipes">Все рецепты</button></div>
+        <div class="hscroll-wrap"><div class="hscroll" id="home-meals-row"></div></div>
       </div>
 
-      <div class="section">
-        <div class="section-head"><h2>Приём пищи по программе</h2><button class="link" data-nav="diet">Диета</button></div>
-        <div class="hscroll-wrap"><div class="hscroll" id="home-meals-row"></div></div>
+      <div class="section" id="low-stock-section" style="display:none">
+        <div class="section-head"><h2>Докупить по плану</h2><button class="link" id="low-stock-cart-btn">В покупки</button></div>
+        <div class="chip-row" id="low-stock-row"></div>
       </div>
 
       <div class="section" style="padding-bottom:0.5rem">
@@ -960,11 +960,6 @@ img{ animation:imgFadeIn .25s ease; }
       <div class="topbar"><h1>Продукты</h1></div>
       <div data-load-notice aria-live="polite"></div>
 
-      <div class="section" style="padding-bottom:0">
-        <div class="section-head"><h2>Можно приготовить</h2></div>
-      </div>
-      <div class="suggest-row" id="suggest-row"></div>
-
       <div class="stock-search">
         <label for="stock-search" class="visually-hidden">Поиск по продуктам</label>
         <input id="stock-search" type="search" placeholder="Найти продукт" autocomplete="off" enterkeyhint="search">
@@ -974,6 +969,12 @@ img{ animation:imgFadeIn .25s ease; }
         <button class="seg-btn active" data-compartment="fridge">❄️ Холодильник</button>
         <button class="seg-btn" data-compartment="freezer">🧊 Морозилка</button>
       </div>
+
+      <div class="section suggest-head" style="padding-bottom:0">
+        <div class="section-head"><h2>Можно приготовить</h2></div>
+      </div>
+      <div class="suggest-row" id="suggest-row"></div>
+
 
       <div class="fridge-list" id="fridge-list">
         <div class="skeleton sk-row"></div>
@@ -991,12 +992,12 @@ img{ animation:imgFadeIn .25s ease; }
         <div class="sub" id="product-sub">Овощи и фрукты · Средняя полка</div>
         <div class="info-grid">
           <div class="info-tile"><div class="l">Количество</div><div class="v" id="product-qty">3 шт</div></div>
-          <div class="info-tile"><div class="l">Годен до</div><div class="v" id="product-exp">через 2 дня</div></div>
+          <div class="info-tile"><div class="l">Срок</div><div class="v" id="product-exp">через 2 дня</div></div>
         </div>
-        <button class="primary-btn" id="edit-open-btn">Изменить</button>
-        <div class="form-field use-qty-field"><label for="use-product-qty">Сколько использовать</label><div class="use-qty-row"><input id="use-product-qty" type="number" min="0" step="any" inputmode="decimal"><span id="use-product-unit">шт</span></div></div>
-        <button class="secondary-btn" id="use-product-btn">✓ Использовать</button>
-        <button class="secondary-btn" id="toss-product-btn" style="color:var(--danger); border-color:#F0D3D3">🗑 Выбросить</button>
+        <div class="form-field use-qty-field"><label for="use-product-qty">Сколько использовать</label><div class="use-qty-row"><input id="use-product-qty" type="text" inputmode="decimal" autocomplete="off"><span id="use-product-unit">шт</span></div></div>
+        <button class="primary-btn" id="use-product-btn">Использовать</button>
+        <button class="secondary-btn" id="edit-open-btn">Изменить</button>
+        <button class="secondary-btn toss-btn" id="toss-product-btn">Выбросить</button>
       </div>
     </section>
 
@@ -1469,27 +1470,27 @@ img{ animation:imgFadeIn .25s ease; }
           <div><div class="num" id="cart-count">0</div><div class="label" id="cart-count-label">позиций</div></div>
         </div>
       </div>
+      <div class="fridge-list" id="cart-list"></div>
       <form class="section cart-add" id="cart-add-form" autocomplete="off">
-        <div class="form-field"><label for="cart-add-name">Добавить в покупки</label><input id="cart-add-name" placeholder="Название продукта" maxlength="160"></div>
+        <div class="form-field"><label for="cart-add-name">Что купить</label><input id="cart-add-name" placeholder="Название продукта" maxlength="160"></div>
         <div class="cart-add-grid">
           <div class="form-field"><label for="cart-add-qty">Количество</label><input id="cart-add-qty" type="number" inputmode="decimal" step="any" min="0" value="1"></div>
           <div class="form-field"><label for="cart-add-unit">Единица</label><select id="cart-add-unit"><option>шт</option><option>г</option><option>кг</option><option>мл</option><option>л</option></select></div>
         </div>
         <button class="primary-btn" id="cart-add-btn" type="submit">Добавить в покупки</button>
       </form>
-      <div class="fridge-list" id="cart-list"></div>
       <div class="section cart-where" id="cart-where" hidden>
         <h2>Где купить</h2>
-        <p>Arbuz — поиск по каждой позиции (кнопка в строке). Для базара или семьи — отправьте список.</p>
+        <p>Arbuz найдёт каждую позицию по кнопке в строке. Для базара или семьи отправьте список.</p>
         <button type="button" class="primary-btn" id="cart-share-btn">Отправить список</button>
         <div class="cart-where-links">
-          <a class="secondary-btn" href="https://magnum.kz/catalog?city=almaty" target="_blank" rel="noopener">Скидки Magnum</a>
+          <a class="secondary-btn" href="https://magnum.kz/catalog?city=almaty" target="_blank" rel="noopener">Акции Magnum</a>
           <a class="secondary-btn" href="https://small.kz/ru/almaty" target="_blank" rel="noopener">Акции Small</a>
         </div>
       </div>
       <div class="placeholder" id="cart-empty" style="display:none">
         <div class="ic">🛒</div>
-        <h2>Корзина пуста</h2>
+        <h2>Список покупок пуст</h2>
         <p>Продукты, которых не хватает, появятся здесь — например, после проверки на вкладке «Диета».</p>
       </div>
     </section>
@@ -1583,15 +1584,15 @@ img{ animation:imgFadeIn .25s ease; }
 </div>
 
 <nav class="bottom-nav">
-  <button class="nav-item active" data-nav="home"><span class="ic">🏠</span>Сегодня</button>
-  <button class="nav-item" data-nav="fridge"><span class="ic">🥬</span>Продукты</button>
-  <button class="nav-item" data-nav="vision"><span class="ic">📷</span>Сканировать</button>
-  <button class="nav-item" data-nav="diet"><span class="ic">🥗</span>Диета</button>
-  <button class="nav-item" data-nav="recipes"><span class="ic">📖</span>Рецепты</button>
-  <button class="nav-item" data-nav="cart"><span class="ic" style="position:relative">🛒<span class="cart-badge" id="cart-badge" style="display:none">0</span></span>Покупки</button>
+  <button class="nav-item active" data-nav="home"><span class="ic" aria-hidden="true">🏠</span>Сегодня</button>
+  <button class="nav-item" data-nav="fridge"><span class="ic" aria-hidden="true">🥬</span>Продукты</button>
+  <button class="nav-item" data-nav="vision"><span class="ic" aria-hidden="true">📷</span>Сканировать</button>
+  <button class="nav-item" data-nav="diet"><span class="ic" aria-hidden="true">🥗</span>Диета</button>
+  <button class="nav-item" data-nav="recipes"><span class="ic" aria-hidden="true">📖</span>Рецепты</button>
+  <button class="nav-item" data-nav="cart"><span class="ic" aria-hidden="true" style="position:relative">🛒<span class="cart-badge" id="cart-badge" style="display:none">0</span></span>Покупки</button>
 </nav>
 
-<button class="fab" id="fab" data-mode="meal" style="display:none">+</button>
+<button class="fab" id="fab" data-mode="meal" aria-label="Добавить" style="display:none">+</button>
 
 <div class="onboarding-overlay" id="onboarding-overlay">
   <div class="onboarding-card">
@@ -1837,15 +1838,17 @@ const GSD_BASE = 'https://raw.githubusercontent.com/marcusklasson/GroceryStoreDa
 const MDB_ING = 'https://www.themealdb.com/images/ingredients';
 
 const productCatalog = [
-  {name:'Молоко 3%', emoji:'🥛', unit:'л', defaultQty:1, shelfDays:5, compartment:'fridge', photo:MDB_ING+'/Milk.png'},
-  {name:'Молоко', emoji:'🥛', unit:'л', defaultQty:1, shelfDays:5, compartment:'fridge', photo:MDB_ING+'/Milk.png'},
-  {name:'Яйца', emoji:'🥚', unit:'шт', defaultQty:10, shelfDays:21, compartment:'fridge', photo:MDB_ING+'/Eggs.png'},
+  {name:'Молоко 3%', emoji:'🥛', unit:'л', defaultQty:1, shelfDays:5, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Glass_of_Milk_%2833657535532%29.jpg/500px-Glass_of_Milk_%2833657535532%29.jpg'},
+  {name:'Молоко', emoji:'🥛', unit:'л', defaultQty:1, shelfDays:5, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Glass_of_Milk_%2833657535532%29.jpg/500px-Glass_of_Milk_%2833657535532%29.jpg'},
+  {name:'Яйца', emoji:'🥚', unit:'шт', defaultQty:10, shelfDays:21, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Eggs_in_basket_2020_G1.jpg/500px-Eggs_in_basket_2020_G1.jpg'},
   {name:'Хлеб отрубной', emoji:'🍞', unit:'шт', defaultQty:1, shelfDays:5, compartment:'fridge', photo:MDB_ING+'/Bread.png'},
-  {name:'Твёрдый сыр', emoji:'🧀', unit:'г', defaultQty:200, shelfDays:20, compartment:'fridge', photo:MDB_ING+'/Cheddar%20Cheese.png'},
+  {name:'Твёрдый сыр', emoji:'🧀', unit:'г', defaultQty:200, shelfDays:20, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Wedge_of_Swedish_Grev%C3%A9_cheese.jpg/500px-Wedge_of_Swedish_Grev%C3%A9_cheese.jpg'},
   {name:'Творог', emoji:'🥣', unit:'г', defaultQty:300, shelfDays:6, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/%D0%A2%D0%B2%D0%BE%D1%80%D0%BE%D0%B3.jpg/500px-%D0%A2%D0%B2%D0%BE%D1%80%D0%BE%D0%B3.jpg'},
   {name:'Творог 9%', emoji:'🧀', unit:'г', defaultQty:400, shelfDays:6, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/%D0%A2%D0%B2%D0%BE%D1%80%D0%BE%D0%B3.jpg/500px-%D0%A2%D0%B2%D0%BE%D1%80%D0%BE%D0%B3.jpg'},
-  {name:'Йогурт натуральный', emoji:'🍶', unit:'шт', defaultQty:2, shelfDays:10, compartment:'fridge', photo:MDB_ING+'/Natural%20Yoghurt.png'},
-  {name:'Куриное филе', emoji:'🍗', unit:'г', defaultQty:500, shelfDays:3, compartment:'fridge', photo:MDB_ING+'/Chicken%20Breast.png'},
+  {name:'Йогурт натуральный', emoji:'🍶', unit:'шт', defaultQty:2, shelfDays:10, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Fresh_greek_yoghurt.jpg/500px-Fresh_greek_yoghurt.jpg'},
+  {name:'Йогурт греческий', emoji:'🥣', unit:'г', defaultQty:400, shelfDays:10, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Fresh_greek_yoghurt.jpg/500px-Fresh_greek_yoghurt.jpg'},
+  {name:'Лосось', emoji:'🐟', unit:'г', defaultQty:400, shelfDays:2, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Raw_salmon_fillets.jpg/500px-Raw_salmon_fillets.jpg'},
+  {name:'Куриное филе', emoji:'🍗', unit:'г', defaultQty:500, shelfDays:3, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Kycklingfil%C3%A9.jpg/500px-Kycklingfil%C3%A9.jpg'},
   {name:'Говядина', emoji:'🥩', unit:'г', defaultQty:500, shelfDays:3, compartment:'fridge', photo:MDB_ING+'/Beef.png'},
   {name:'Рыба (филе)', emoji:'🐟', unit:'г', defaultQty:400, shelfDays:2, compartment:'fridge', photo:MDB_ING+'/White%20Fish.png'},
   {name:'Треска (филе)', emoji:'🐟', unit:'г', defaultQty:400, shelfDays:180, compartment:'freezer', photo:MDB_ING+'/Cod.png'},
@@ -1857,9 +1860,9 @@ const productCatalog = [
   {name:'Авокадо', emoji:'🥑', unit:'шт', defaultQty:3, shelfDays:5, compartment:'fridge', photo:GSD_BASE+'/Fruit/Avocado/Avocado_Iconic.jpg'},
   {name:'Яблоки', emoji:'🍎', unit:'шт', defaultQty:5, shelfDays:14, compartment:'fridge', photo:GSD_BASE+'/Fruit/Apple/Royal-Gala/Royal-Gala_Iconic.jpg'},
   {name:'Орехи (грецкий/миндаль)', emoji:'🥜', unit:'г', defaultQty:150, shelfDays:90, compartment:'fridge', photo:MDB_ING+'/Walnuts.png'},
-  {name:'Мёд', emoji:'🍯', unit:'г', defaultQty:350, shelfDays:365, compartment:'fridge', photo:MDB_ING+'/Honey.png'},
+  {name:'Мёд', emoji:'🍯', unit:'г', defaultQty:350, shelfDays:365, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Pot_et_Cuill%C3%A8re_%C3%A0_miel.JPG/500px-Pot_et_Cuill%C3%A8re_%C3%A0_miel.JPG'},
   {name:'Красная икра', emoji:'🐠', unit:'г', defaultQty:100, shelfDays:14, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Lachskaviar%2C_Salmon_roe%2C_Red_caviar%2C_%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%B0%D1%8F_%D0%B8%D0%BA%D1%80%D0%B0_005.JPG/500px-Lachskaviar%2C_Salmon_roe%2C_Red_caviar%2C_%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%B0%D1%8F_%D0%B8%D0%BA%D1%80%D0%B0_005.JPG'},
-  {name:'Кефир', emoji:'🍶', unit:'мл', defaultQty:500, shelfDays:6, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Kefir_Ariani_bottles_in_Greece.jpg/500px-Kefir_Ariani_bottles_in_Greece.jpg'},
+  {name:'Кефир', emoji:'🍶', unit:'мл', defaultQty:500, shelfDays:6, compartment:'fridge', photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Kefir_pouring.jpg/500px-Kefir_pouring.jpg'},
   {name:'Филе индейки', emoji:'🍗', unit:'г', defaultQty:600, shelfDays:180, compartment:'freezer', photo:MDB_ING+'/Turkey.png'},
   {name:'Морской коктейль', emoji:'🦐', unit:'г', defaultQty:300, shelfDays:180, compartment:'freezer', photo:MDB_ING+'/Shrimp.png'},
   {name:'Замороженные ягоды', emoji:'🫐', unit:'г', defaultQty:250, shelfDays:180, compartment:'freezer', photo:MDB_ING+'/Blueberries.png'},
@@ -1960,14 +1963,18 @@ function findCatalog(name){
 // или "Отрубной хлеб" отличаются от каталожных "Твёрдый сыр"/"Хлеб отрубной" суффиксом
 // или порядком слов) — поэтому для поиска фото сравниваем по набору слов, без учёта чисел/%.
 function normalizeProductName(name){
-  return (name||'').toLowerCase().replace(/\d+%?/g, '').split(/\s+/).filter(Boolean).sort().join(' ');
+  return (name||'').toLowerCase().replace(/ё/g,'е').replace(/[^\p{L}\s]+/gu, ' ').split(/\s+/).filter(Boolean).sort().join(' ');
 }
 function findCatalogFuzzy(name){
   const exact = findCatalog(name);
   if(exact) return exact;
   const target = normalizeProductName(name);
   if(!target) return null;
-  return productCatalog.find(c => normalizeProductName(c.name) === target) || null;
+  const same = productCatalog.find(c => normalizeProductName(c.name) === target);
+  if(same) return same;
+  // «Мёд жидкий», «Молоко 2,5%»: если полного совпадения нет, подходит товар из одного первого слова.
+  const first = normalizeProductName((name||'').trim().split(/\s+/)[0]);
+  return (first && productCatalog.find(c => normalizeProductName(c.name) === first)) || null;
 }
 function productThumbHtml(p){
   const entry = findCatalogFuzzy(p.name);
@@ -2048,7 +2055,7 @@ function showScreen(name, push=true){
   screens.forEach(s => s.classList.toggle('active', s.id === 'screen-'+name));
   document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.nav === name));
   document.querySelectorAll('.side-item').forEach(b => b.classList.toggle('active', b.dataset.nav === name));
-  fab.style.display = (name === 'fridge' || name === 'home') ? 'flex' : 'none';
+  fab.style.display = ['home','fridge','recipes','diet','cart'].includes(name) ? 'flex' : 'none';
   document.querySelector('.main-col').scrollTop = 0;
   window.scrollTo(0, 0);
   if(push) history.push(name);
@@ -2096,7 +2103,7 @@ function openProduct(listName, idx, opts={}){
     ? `${compartmentLabel} · ${p.location}`
     : compartmentLabel;
   document.getElementById('product-qty').textContent = formatQty(p);
-  document.getElementById('use-product-qty').value = p.qtyNum;
+  document.getElementById('use-product-qty').value = String(p.qtyNum).replace('.', ',');
   document.getElementById('use-product-unit').textContent = p.unit || 'шт';
   const expEl = document.getElementById('product-exp');
   const isExpired = listName!=='freezer' && days<=0;
@@ -2190,7 +2197,7 @@ function updateSavedBanner(){
   const total = usedCount + wastedCount;
   const pct = total===0 ? 100 : Math.round(usedCount/total*100);
   document.getElementById('sum-saved-pct').textContent = pct+'%';
-  document.getElementById('saved-banner-text').textContent = `За месяц спасено ${usedWeightKg.toFixed(1)} кг еды`;
+  document.getElementById('saved-banner-text').textContent = `За месяц спасено ${usedWeightKg.toFixed(1).replace(/\.0$/,'').replace('.', ',')} кг еды`;
   document.getElementById('saved-banner-sub').textContent = total===0
     ? 'Отмечайте продукты «Использовано» или «Выброшено» — так считается экономия'
     : `Расчёт: использовано ${usedCount} из ${total} отмеченных продуктов (${pct}%) до истечения срока`;
@@ -2303,7 +2310,7 @@ function recipePhotoHtml(r){
 function recipeTileClass(r){ return 'ck-g-' + r.cuisine; }
 function urgencyBadgeHtml(r){
   if(r.urgentDays == null || r.urgentDays > 4) return '';
-  return `<div style="font-size:0.6875rem; font-weight:700; color:var(--danger); margin-top:0.125rem;">🔥 Спасите: ${r.urgentItem} (${expiryLabel(r.urgentDays)})</div>`;
+  return `<div class="eat-soon">Пора съесть: ${escapeHtml(r.urgentItem)} · ${expiryLabel(r.urgentDays)}</div>`;
 }
 function renderSuggestRow(){
   const cookable = computeCookable();
@@ -4630,8 +4637,8 @@ document.getElementById('low-stock-cart-btn').addEventListener('click', ()=>{
   if(!lastLowStockMissing.length) return;
   const added = lastLowStockMissing.map(m => addMissingToCart(m.name)).filter(Boolean);
   renderCart();
-  if(added.length) toastWhenSaved(added, `Добавлено в корзину: ${added.length}`);
-  else showToast('Всё это уже в корзине');
+  if(added.length) toastWhenSaved(added, `Добавлено в покупки: ${added.length}`);
+  else showToast('Всё это уже в покупках');
 });
 
 /* ===================== CART ===================== */
