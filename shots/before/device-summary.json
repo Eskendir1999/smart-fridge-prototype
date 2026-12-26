@@ -1,0 +1,72 @@
+[
+  {
+    "device": "iphone",
+    "viewport": [
+      402,
+      874
+    ],
+    "layout": "phone",
+    "split": false,
+    "inspector": false
+  },
+  {
+    "device": "iphone-landscape",
+    "viewport": [
+      874,
+      402
+    ],
+    "layout": "phone-landscape",
+    "split": false,
+    "inspector": false
+  },
+  {
+    "device": "iphone-duo-folded",
+    "viewport": [
+      466,
+      678
+    ],
+    "layout": "phone",
+    "split": false,
+    "inspector": false
+  },
+  {
+    "device": "iphone-duo-open",
+    "viewport": [
+      626,
+      890
+    ],
+    "layout": "fold",
+    "split": true,
+    "inspector": false
+  },
+  {
+    "device": "iphone-duo-open-landscape",
+    "viewport": [
+      890,
+      626
+    ],
+    "layout": "fold",
+    "split": true,
+    "inspector": false
+  },
+  {
+    "device": "ipad-13-portrait",
+    "viewport": [
+      1032,
+      1376
+    ],
+    "layout": "tablet",
+    "split": true,
+    "inspector": false
+  },
+  {
+    "device": "ipad-13-landscape",
+    "viewport": [
+      1376,
+      1032
+    ],
+    "layout": "tablet",
+    "split": true,
+    "inspector": true
+  }
+]
