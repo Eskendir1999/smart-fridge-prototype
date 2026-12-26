@@ -29,17 +29,18 @@ test('− never goes below zero, and an empty field starts from zero', () => {
   assert.equal(q.step('шт', '', 1), 1);
 });
 
-function editSandbox(qtyValue){
+function editSandbox(qtyValue, saved = true){
   const node = nodes(); const sent = [], toasts = [];
   let screenClosed = false;
   const product = { name: 'Молоко', qtyNum: 1, unit: 'л', location: 'Средняя полка', expiresOn: '2026-12-20' };
   const c = vm.createContext({
     document: { getElementById: node }, currentProduct: { list: 'fridge', idx: 0 }, fridgeData: [product], freezerData: [],
-    dbUpdateItem: p => sent.push(p.qtyNum),
+    dbUpdateItem: async p => { sent.push(p.qtyNum); return saved ? {} : null; },
     updateSummary(){}, renderFridgeList(){}, renderMissingAlert(){}, renderSuggestRow(){}, openProduct(){},
-    showToast: (msg, isError = false) => toasts.push({ msg, isError }),
+    showToast: (msg, isError = false) => toasts.push({ msg, isError }), loadUserData: async () => true,
     history: { pop(){ screenClosed = true; } }, currentCompartment: 'fridge',
   });
+  vm.runInContext(fn('toastWhenSaved'), c);
   c.getArr = l => l === 'freezer' ? c.freezerData : c.fridgeData;
   Object.assign(node('edit-name'), { value: 'Молоко' }); Object.assign(node('edit-qty-num'), { value: qtyValue });
   Object.assign(node('edit-qty-unit'), { value: 'л' }); Object.assign(node('edit-location'), { value: 'Средняя полка' });
@@ -59,12 +60,20 @@ test('editing a product with an empty or zero quantity sends nothing, asks for a
   }
 });
 
-test('editing a product with a normal quantity saves it as before', () => {
+test('editing a product with a normal quantity saves it and says so after the server answers', async () => {
   const s = editSandbox('0.5');
+  assert.deepEqual(s.toasts, []);
+  await new Promise(setImmediate);
   assert.deepEqual(s.sent, [0.5]);
   assert.equal(s.product.qtyNum, 0.5);
   assert.deepEqual(s.toasts, [{ msg: 'Сохранено', isError: false }]);
   assert.equal(s.screenClosed(), true);
+});
+
+test('editing a product that could not be saved does not say «Сохранено»', async () => {
+  const s = editSandbox('0.5', false);
+  await new Promise(setImmediate);
+  assert.deepEqual(s.toasts, []);
 });
 
 test('bot reads weight with a comma or a dot, and rejects nonsense', () => {

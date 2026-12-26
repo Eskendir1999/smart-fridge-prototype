@@ -57,6 +57,7 @@
     busy = true; paintButton();
     const freezer = toFreezer();
     const target = freezer ? freezerData : fridgeData;
+    let saved = 0;
     try{
       for(const d of chosen){
         const days = shelfDays(d);
@@ -67,10 +68,19 @@
           expiresOn: days ? isoDate(addDays(TODAY, days)) : null,
         };
         target.push(item);
-        await dbInsertItem(item, freezer ? 'freezer' : 'fridge');
+        const res = await dbInsertItem(item, freezer ? 'freezer' : 'fridge');
+        if(!res) break; // ошибка уже показана, остальное не отправляем
+        saved++;
       }
     } finally { busy = false; }
     renderFridgeList(currentCompartment); updateSummary(); renderMissingAlert(); renderSuggestRow();
+    if(saved < chosen.length){
+      // В поле остаётся только то, что не сохранилось: можно нажать «Добавить» ещё раз.
+      text.value = chosen.slice(saved).map(d => d.name + ' ' + fmtQty(d)).join('\n');
+      render();
+      showToast((saved ? 'Сохранено ' + saved + ' из ' + chosen.length + '. ' : '') + 'Не удалось добавить продукты, попробуйте ещё раз.', true);
+      return;
+    }
     text.value = ''; render(); closeSheet();
     showToast('Добавлено: ' + chosen.length + ' ' + plural(chosen.length, ['продукт', 'продукта', 'продуктов']));
   }
