@@ -106,3 +106,12 @@ test('dish photos come only from the credited open-licence list', () => {
   assert.equal(ctx.sfFresh.photoFor('Шакшука').alt, 'Шакшука в сковороде');
   assert.equal(ctx.sfFresh.photoFor('Борщ'), null);
 });
+
+test('product card shows its picture large and centred', () => {
+  assert.ok(fn('openProduct').includes('<div class="hero-photo-media">${productThumbHtml(p)}</div>'));
+});
+
+test('screen titles match the menu', () => {
+  assert.ok(html.includes('<h1>Продукты</h1>') && html.includes('<h1>Покупки</h1>'));
+  assert.ok(!html.includes('<h1>Холодильник</h1>') && !html.includes('<h1>Корзина</h1>'));
+});
