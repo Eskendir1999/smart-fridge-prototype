@@ -1,13 +1,46 @@
-# Фото блюд
+# Фото блюд и продуктов
 
-Фото подключаются в `ux/fresh.js` по названию блюда и загружаются с Wikimedia Commons. Те же сведения показаны пользователям на странице `support.html#photo-credits`.
+Фото загружаются с Wikimedia Commons: блюда из поля `photo` в `recipes/data.js`, продукты из `productCatalog` в `index.html`. Те же сведения показаны пользователям на странице `support.html#photo-credits`.
 
-| Блюдо | Автор | Лицензия | Источник |
+| Что на фото | Автор | Лицензия | Источник |
 | --- | --- | --- | --- |
-| Греческий салат | Armineaghayan | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Greek_Salad_from_Thessaloniki.jpg |
-| Шакшука | Jarosław Ceborski | CC0 1.0 | https://commons.wikimedia.org/wiki/File:Shakshuka_(Unsplash).jpg |
-| Тост с авокадо и яйцом | Luca Nebuloni | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Avocado_toast_with_eggs_(28508171495).jpg |
+| Молоко | NIAID | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Glass_of_Milk_(33657535532).jpg |
+| Йогурт | ProjectManhattan | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Fresh_greek_yoghurt.jpg |
+| Куриное филе | Dnor | Public domain | https://commons.wikimedia.org/wiki/File:Kycklingfil%C3%A9.jpg |
+| Яйца | George Chernilevsky | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Eggs_in_basket_2020_G1.jpg |
+| Твёрдый сыр | Ankara | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Wedge_of_Swedish_Grev%C3%A9_cheese.jpg |
+| Лосось | FULVIO_TOGNON | CC0 | https://commons.wikimedia.org/wiki/File:Raw_salmon_fillets.jpg |
+| Мёд | Véronique PAGNIER | Public domain | https://commons.wikimedia.org/wiki/File:Pot_et_Cuill%C3%A8re_%C3%A0_miel.JPG |
+| Кефир | Drsrisenthil | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Kefir_pouring.jpg |
+| Салат с авокадо и яйцом | Daderot | CC0 | https://commons.wikimedia.org/wiki/File:Avocado_and_hard-boiled_egg_on_mixed_greens,_with_vinegar,_garlic_olive_oil,_and_black_pepper_-_Massachusetts.jpg |
+| Смузи с замороженными ягодами | Katrin Gilger | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Banana,_Berries_%26_Buttermilk_(4389522814).jpg |
+| Куриное филе гриль с овощным салатом | BOSTON66 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Grilled_Chicken_Vegetable_Salad.jpg |
+| Греческий салат с сыром | cyclonebill | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Flickr_-_cyclonebill_-_Gr%C3%A6sk_salat.jpg |
+| Треска, запечённая с овощами | Benreis | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Dorschfilet_Hafenliebe_Warnem%C3%BCnde.jpg |
+| Бутерброд с сыром и зеленью | Marcus Meissner | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Kaesebrot-01.jpg |
+| Омлет с зеленью | Krzysztof Golik | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Omelette_with_bread_and_parsley_01.jpg |
+| Морской коктейль с чесноком | Banej | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Gambas_Al_Ajillo_(Spanish_Garlic_Shrimp).jpg |
+| Окрошка на кефире | Leonid Dzhepko | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Kefir-okroshka.jpg |
+| Тост с авокадо | Jami430 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Avocado_toast_with_sesame_seeds.jpg |
+| Сырники со сметаной | Lisenok111 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:%D0%A1%D0%B8%D1%80%D0%BD%D0%B8%D0%BA%D0%B8_%D0%B7_%D0%B2%D0%B0%D1%80%D0%B5%D0%BD%D0%BD%D1%8F%D0%BC_%D1%82%D0%B0_%D1%81%D0%BC%D0%B5%D1%82%D0%B0%D0%BD%D0%BE%D1%8E.jpg |
+| Шакшука | Gilabrand | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Shakshuka_011.jpg |
+| Блины на кефире | Игорь Улитин | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:%D0%91%D0%BB%D0%B8%D0%BD%D1%8B_%D0%BD%D0%B0_%D1%81%D0%BA%D0%B0%D1%82%D0%B5%D1%80%D1%82%D0%B8.jpg |
+| Тамагояки с рисом | Asacyan | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Tamagoyaki_01.JPG |
+| Лагман домашний | 赤猫法師 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Uzbek_lagman.jpg |
+| Плов в казане | Postovalov | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Plov_with_lamb_and_carrots_in_ceramic_bowl.jpg |
+| Куырдак | Rio Murr | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Kazakh_quwyrdaq.jpg |
+| Борщ | Tetiana Stepanets | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Bowl_of_Ukrainian_borscht_with_sour_cream_-_December_2026.jpg |
+| Паста с томатами и базиликом | Silvimelo | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Spaghetti_al_pomodoro,_icona_della_cucina_italiana_nel_mondo._.jpg |
+| Ризотто с грибами | spurekar | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Mushroom_and_Leek_Risotto_(49535206656).jpg |
+| Курица терияки с рисом | AlbertCahalan | Public domain | https://commons.wikimedia.org/wiki/File:TeriyakiChickenWithRice.jpg |
+| Онигири с лососем | yomi955 | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Salmon_onigiri_by_yomi955.jpg |
+| Том ям с креветками | Vee Satayamas | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Tom_yam_kung_1.jpg |
+| Кесадилья с курицей и сыром | Daderot | CC0 | https://commons.wikimedia.org/wiki/File:Chicken_quesadilla_-_Massachusetts.jpg |
+| Шаурма домашняя | cyclonebill | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Flickr_-_cyclonebill_-_Shawarma_(1).jpg |
+| Хумус с овощными палочками | Missvain | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Black_bean_hummus_and_vegetables_-_2021-11-20_-_Sarah_Stierch.jpg |
+| Креветки в чесночном соусе | Banej | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Gambas_Al_Ajillo_(Spanish_Garlic_Shrimp).jpg |
+| Печёные яблоки с корицей | Alabama Extension | CC0 | https://commons.wikimedia.org/wiki/File:Hot_and_Sweet_Baked_Apples_-_50495578482.jpg |
 
-Фото рецептов в `recipes/data.js` загружаются с TheMealDB, как и раньше; эта таблица их не касается.
+У остальных рецептов в `recipes/data.js` старые фото с TheMealDB или фото с Commons, добавленные раньше, или картинка-заглушка, если фото нет.
 
-Новое фото: только с открытой лицензией (CC0, CC BY, CC BY-SA), строка в эту таблицу и в `support.html`.
+Новое фото: только с открытой лицензией (CC0, CC BY, CC BY-SA, общественное достояние), без упаковки и логотипов, строка в эту таблицу и в `support.html`.

@@ -1,6 +1,6 @@
-/* Smart Fridge · движение и фото блюд для нового вида (ux/fresh.css).
- * Только оформление: данные не пишет, RPC не вызывает, ID и обработчики index.html не трогает.
- * При «Уменьшении движения» анимации не включаются, фото и полоска показываются сразу. */
+/* Smart Fridge · движение, значки и фото для нового вида (ux/fresh.css).
+ * Только оформление: данные не пишет, RPC не вызывает, обработчики index.html не трогает.
+ * При «Уменьшении движения» сдвигов нет: экраны только проявляются (это делает fresh.css). */
 (function(){
   'use strict';
   const root = document.documentElement;
@@ -9,47 +9,82 @@
   syncMotion();
   if(reduce.addEventListener) reduce.addEventListener('change', syncMotion);
 
-  // Фото с открытой лицензией (Wikimedia Commons). Авторы и лицензии: PHOTO-CREDITS.md и support.html.
-  const C = 'https://upload.wikimedia.org/wikipedia/commons/';
-  const PHOTOS = [
-    {test:/греческ/i, alt:'Греческий салат', file:'7/7a/Greek_Salad_from_Thessaloniki.jpg'},
-    {test:/шакшук/i, alt:'Шакшука в сковороде', file:'f/f0/Shakshuka_%28Unsplash%29.jpg'},
-    {test:/тост с авокадо/i, alt:'Тост с авокадо и яйцом', file:'b/bd/Avocado_toast_with_eggs_%2828508171495%29.jpg'}
-  ];
-  function photoFor(title){
-    const t = String(title || '');
-    return PHOTOS.find(p => p.test.test(t)) || null;
-  }
-  function photoImg(p){
-    const img = document.createElement('img');
-    const name = p.file.split('/').pop();
-    img.src = C + 'thumb/' + p.file + '/960px-' + name;
-    img.alt = p.alt; img.loading = 'lazy'; img.decoding = 'async'; img.className = 'fresh-photo';
-    img.referrerPolicy = 'no-referrer';
-    let tried = false;
-    img.addEventListener('error', () => {
-      if(!tried){ tried = true; img.src = C + p.file; return; }
-      img.remove(); // остаётся прежняя картинка-эмодзи
-    });
-    return img;
-  }
-  // Карточка без своего фото (эмодзи на цветном фоне) получает фото блюда, если оно есть.
-  function applyPhotos(scope){
-    (scope || document).querySelectorAll('.recipe-card, .suggest-card, .meal-card').forEach(card => {
-      if(card.dataset.freshPhoto) return;
-      const title = card.querySelector('.t')?.textContent;
-      const p = photoFor(title);
-      card.dataset.freshPhoto = '1';
-      if(!p) return;
-      const box = card.querySelector('.recipe-img, .suggest-photo, .meal-card-head .ic');
-      if(!box || box.querySelector('img')) return;
-      box.textContent = '';
-      box.classList.add('has-photo');
-      box.appendChild(photoImg(p));
+  // Линейные значки одного набора для вкладок и бокового меню (вместо эмодзи).
+  const P = 'fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"';
+  const ICONS = {
+    home: `<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>`,
+    fridge: `<rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M6 10h12M9 6.5v1.5M9 13v2.5"/>`,
+    vision: `<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/>`,
+    diet: `<path d="M12 21c4.4 0 8-3.6 8-8H4c0 4.4 3.6 8 8 8z"/><path d="M8 13c0-3 1.8-5.5 4-6.5M16 13c0-2-1-3.8-2.5-4.8M12 6.5V3"/>`,
+    recipes: `<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H18v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H18v-3M9 7.5h5"/>`,
+    cart: `<path d="M3.5 4h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h7.6a1.5 1.5 0 0 0 1.5-1.1L20 8H6.6"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="16.5" cy="19.5" r="1.3"/>`,
+    profile: `<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.6 4.2-5.5 7.5-5.5s6.2 1.9 7.5 5.5"/>`
+  };
+  function svg(name){ return `<svg viewBox="0 0 24 24" ${P} aria-hidden="true" focusable="false">${ICONS[name]}</svg>`; }
+  function applyIcons(){
+    document.querySelectorAll('.nav-item[data-nav] .ic, .side-item[data-nav] > span:first-child').forEach(box => {
+      const name = box.closest('[data-nav]').dataset.nav;
+      if(!ICONS[name] || box.querySelector('svg')) return;
+      [...box.childNodes].forEach(n => { if(n.nodeType === 3) n.remove(); }); // эмодзи уходит, значок покупок остаётся
+      box.insertAdjacentHTML('afterbegin', svg(name));
+      box.setAttribute('aria-hidden', 'true');
     });
   }
 
-  // Полоска «сохранено» под сводкой: ширина = доля продуктов, использованных до срока.
+  // Фото блюда для карточки, у которой своего фото нет (например, приём пищи в диете):
+  // берём из рецепта с тем же названием. Фото и авторы — в recipes/data.js и PHOTO-CREDITS.md.
+  function photoFor(title){
+    const t = String(title || '').trim().toLowerCase();
+    const list = typeof RECIPES !== 'undefined' ? RECIPES : (globalThis.RECIPES || []);
+    if(!t) return null;
+    const r = list.find(x => x.photo && x.title.toLowerCase() === t);
+    return r ? {src:r.photo, alt:r.title} : null;
+  }
+  function applyPhotos(scope){
+    (scope || document).querySelectorAll('.meal-card').forEach(card => {
+      if(card.dataset.freshPhoto) return;
+      card.dataset.freshPhoto = '1';
+      const p = photoFor(card.querySelector('.t')?.textContent);
+      const box = card.querySelector('.meal-card-head .ic');
+      if(!p || !box || box.querySelector('img')) return;
+      const img = document.createElement('img');
+      img.src = p.src; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.className = 'fresh-photo';
+      img.addEventListener('error', () => { img.remove(); box.classList.remove('has-photo'); box.textContent = box.dataset.emoji || ''; });
+      box.dataset.emoji = box.textContent;
+      box.textContent = '';
+      box.classList.add('has-photo');
+      box.appendChild(img);
+    });
+  }
+
+  // «Докупить по плану»: три строки сразу, остальные по кнопке.
+  const LOW_VISIBLE = 3;
+  function collapseLowStock(){
+    const row = document.getElementById('low-stock-row');
+    if(!row) return;
+    const chips = [...row.querySelectorAll('.chip')];
+    let more = row.querySelector('.low-stock-more');
+    const open = row.dataset.open === '1';
+    chips.forEach((c, i) => { c.hidden = !open && i >= LOW_VISIBLE; });
+    const rest = chips.length - LOW_VISIBLE;
+    if(rest <= 0 || open){ if(more) more.remove(); return; }
+    if(!more){
+      more = document.createElement('button');
+      more.type = 'button'; more.className = 'low-stock-more';
+      more.addEventListener('click', () => { row.dataset.open = '1'; collapseLowStock(); });
+      row.appendChild(more);
+    }
+    more.textContent = 'Ещё ' + rest;
+  }
+
+  // Пока идёт поиск по продуктам, ряд рецептов над списком скрыт.
+  function syncSearching(){
+    const input = document.getElementById('stock-search');
+    const screen = document.getElementById('screen-fridge');
+    if(input && screen) screen.classList.toggle('searching', input.value.trim() !== '');
+  }
+
+  // Полоска «съедено вовремя» под сводкой: ширина = доля продуктов, использованных до срока.
   function syncMeter(){
     const card = document.getElementById('summary-loaded');
     const pctEl = document.getElementById('sum-saved-pct');
@@ -81,9 +116,9 @@
     requestAnimationFrame(step);
   }
 
-  // Появление экрана в ответ на переход: карточки поднимаются по очереди, ряды выезжают сбоку.
-  const ENTER = '.summary-card, .section-head, .stock-search, .segmented, .product-row, .meal-card, .save-banner, .detail-block, .hero-photo, .cart-add, .info-tile';
-  const SLIDE = '.hscroll > *, .chip-row > *, .suggest-row > *';
+  // Появление экрана в ответ на переход: блоки поднимаются по очереди, ряды выезжают сбоку.
+  const ENTER = '.summary-card, .section-head, .stock-search, .segmented, .product-row, .meal-card, .save-banner, .detail-block, .hero-photo, .cart-add, .info-tile, #low-stock-row';
+  const SLIDE = '.hscroll > *, .suggest-row > *';
   function animateScreen(screen){
     if(reduce.matches || !screen) return;
     let i = 0;
@@ -103,8 +138,10 @@
   function init(){
     const sheetTitle = document.querySelector('#add-sheet h3');
     if(sheetTitle) sheetTitle.textContent = 'Что добавить?';
+    applyIcons();
     applyPhotos();
     syncMeter();
+    collapseLowStock();
 
     const sum = document.getElementById('sum-total');
     if(sum){
@@ -116,6 +153,10 @@
     }
     const pct = document.getElementById('sum-saved-pct');
     if(pct) new MutationObserver(syncMeter).observe(pct, {childList:true, characterData:true, subtree:true});
+    const low = document.getElementById('low-stock-row');
+    if(low) new MutationObserver(m => { if(m.some(x => [...x.addedNodes].some(n => n.classList && n.classList.contains('chip')))){ delete low.dataset.open; collapseLowStock(); } }).observe(low, {childList:true});
+    const search = document.getElementById('stock-search');
+    if(search){ search.addEventListener('input', syncSearching); search.addEventListener('search', syncSearching); }
 
     let queued = false;
     const main = document.querySelector('.main-col') || document.body;
@@ -139,5 +180,5 @@
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
-  globalThis.sfFresh = {photoFor, applyPhotos, PHOTOS};
+  globalThis.sfFresh = {photoFor, applyPhotos, applyIcons, collapseLowStock, ICONS};
 })();
