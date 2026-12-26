@@ -2382,7 +2382,7 @@ function ckRenderFilters(){
 function ckCard(r){
   const badge = r.m.missing === 0 ? '<span class="ck-badge ok">✓ Всё есть</span>'
     : r.m.missing <= 3 ? `<span class="ck-badge miss">Не хватает ${r.m.missing}</span>` : '';
-  const save = r.m.urgent ? `<div class="ck-save">🔥 Спасёт: ${ckEsc(r.m.urgent.p.name)} · ${ckSoon(r.m.urgent.days)}</div>` : '';
+  const save = r.m.urgent ? `<div class="ck-save">Пора съесть: ${ckEsc(r.m.urgent.p.name)} · ${ckSoon(r.m.urgent.days)}</div>` : '';
   return `<div class="ck-card" data-recipe="${r.id}" role="button" tabindex="0" aria-label="${ckEsc(r.title)}">
     <div class="ck-ph ${recipeTileClass(r)}">${recipePhotoHtml(r)}${badge}<span class="ck-cz" aria-hidden="true">${RECIPE_CUISINES[r.cuisine].split(' ')[0]}</span></div>
     <div class="ck-bd"><div class="t">${ckEsc(r.title)}</div><div class="s">⏱ ${r.min} мин · ≈ ${r.kcal} ккал</div>${save}</div>
@@ -2419,7 +2419,7 @@ function renderRecipesList(){
   document.getElementById('ck-hero').innerHTML = best ? `<div class="ck-hero" data-recipe="${best.id}" role="button" tabindex="0">
       <div class="ph ${recipeTileClass(best)}">${recipePhotoHtml(best)}</div>
       <div class="bd"><span class="k">Лучше всего сейчас</span><div class="t">${ckEsc(best.title)}</div>
-        <div class="why">${best.m.urgent ? `🔥 Спасёт ${ckEsc(best.m.urgent.p.name)} — истекает ${ckSoon(best.m.urgent.days)}` : '✓ Всё есть дома'} · ${best.min} мин</div></div>
+        <div class="why">${best.m.urgent ? `Пора съесть: ${ckEsc(best.m.urgent.p.name)}, ${ckSoon(best.m.urgent.days)}` : 'Всё есть дома'} · ${best.min} мин</div></div>
     </div>` : '';
   const grid = list.filter(r => r !== best);
   document.getElementById('ck-count').textContent = list.length
