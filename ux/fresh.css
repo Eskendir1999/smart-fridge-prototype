@@ -12,7 +12,7 @@
   --ink-soft:#3F443A;
   --muted:#5E635A;          /* 5.3:1 на фоне, 6.1:1 на белом */
   --line:#E2E5DC;
-  --field-line:#8A8F84;     /* граница поля 3:1 на фоне */
+  --field-line:#80857A;     /* граница поля 3.3:1 на фоне */
   --lime:#CDEB5A;
   --lime-strong:#B8DA3C;
   --lime-soft:#F1F8D3;
@@ -36,7 +36,8 @@ body *:not(code):not(pre){ font-family:'Inter',system-ui,sans-serif!important; }
 h1,h2,h3,.display{ font-weight:700; letter-spacing:-0.022em; }
 .visually-hidden{ position:absolute!important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
 :focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
-.bottom-nav :focus-visible, .save-banner:focus-visible, .fab:focus-visible{ outline-color:var(--lime); }
+.bottom-nav :focus-visible{ outline-color:var(--lime); }
+.fab:focus-visible, .save-banner:focus-visible{ outline:2px solid var(--ink); outline-offset:3px; }
 
 /* --- Шапка: имя и аватар, без логотипа на телефоне --- */
 .topbar{ padding-bottom:.75rem; }
@@ -77,6 +78,12 @@ h1,h2,h3,.display{ font-weight:700; letter-spacing:-0.022em; }
 .hscroll-wrap::after{ display:none; }
 
 /* --- Карточки --- */
+.save-banner{ margin-left:0!important; margin-right:0!important; }
+#screen-fridge .suggest-row{ margin-left:0; margin-right:0; }
+.expire-card.urgent .ring-wrap::after{ animation-iteration-count:3; }
+.cart-arbuz{ min-height:44px; border-color:var(--field-line); color:var(--ink); }
+.sheet:not(.open){ visibility:hidden; transition:transform .28s ease, opacity .2s ease, visibility 0s .28s; }
+.sheet.open{ visibility:visible; }
 .expire-card, .recipe-card, .suggest-card, .meal-card, .save-banner, .info-tile, .md-card, .ck-card{ border-radius:var(--radius-md); box-shadow:var(--shadow); border:0; }
 .expire-card{ width:136px; }
 .expire-card .p-days{ font-size:.75rem; }
@@ -139,7 +146,7 @@ html[data-sf-split] #fridge-list .product-row[aria-current="true"]{ background:v
 
 /* Поля ввода: видимая граница, спокойный фокус */
 .form-field input, .form-field select, .use-qty-row input, .stock-search input{ border:1px solid var(--field-line); background-color:var(--surface); color:var(--ink); }
-.form-field input:focus-visible, .form-field select:focus-visible, .use-qty-row input:focus-visible, .stock-search input:focus-visible{ outline:none; border-color:var(--ink); box-shadow:0 0 0 3px var(--lime); }
+.form-field input:focus-visible, .form-field select:focus-visible, .use-qty-row input:focus-visible, .stock-search input:focus-visible{ outline:none; border-color:var(--ink); box-shadow:0 0 0 1px var(--ink), 0 0 0 4px var(--lime); }
 .form-field label{ color:var(--ink-soft); }
 
 /* Поиск по продуктам — сразу под заголовком */
@@ -178,20 +185,22 @@ html[data-sf-split] #fridge-list .product-row[aria-current="true"]{ background:v
   #screen-home .topbar{ padding-top:calc(1rem + var(--safe-t)); }
   .bottom-nav{
     left:10px; right:calc(10px + 56px + 6px); bottom:calc(10px + var(--safe-b));
-    background:var(--night); border:0; border-radius:31px; padding:5px;
-    box-shadow:0 12px 32px rgba(23,26,18,.28); gap:2px;
+    background:var(--night); border:0; border-radius:31px; padding:4px;
+    box-shadow:0 12px 32px rgba(23,26,18,.28); gap:0;
     -webkit-backdrop-filter:none; backdrop-filter:none;
   }
   html:has(#fab[style*="none"]) .bottom-nav{ right:10px; }
   /* «Сканировать» живёт в меню «+», вкладки — только разделы. */
   .bottom-nav [data-nav="vision"]{ display:none; }
-  .nav-item{ flex:1 1 0; min-width:0; padding:0 2px; white-space:nowrap; overflow:hidden; color:rgba(242,244,236,.78); border-radius:24px; min-height:52px; gap:3px; justify-content:center; font-size:.6875rem; font-weight:600; letter-spacing:-0.01em; transition:background .25s var(--ease-out), color .25s var(--ease-out); }
+  .nav-item{ flex:1 1 0; min-width:0; padding:0; white-space:nowrap; overflow:hidden; color:rgba(242,244,236,.78); border-radius:26px; min-height:54px; gap:3px; justify-content:center; font-size:.6875rem; font-weight:600; letter-spacing:-0.025em; transition:background .25s var(--ease-out), color .25s var(--ease-out); }
   .nav-item .ic{ font-size:1.25rem; line-height:1; display:flex; }
   .nav-item .ic svg{ width:22px; height:22px; }
   .nav-item.active{ background:var(--lime); color:var(--ink); font-weight:700; }
   .fab{ right:10px; bottom:calc(10px + var(--safe-b) + 2px); width:58px; height:58px; box-shadow:0 12px 28px rgba(23,26,18,.28); }
   .bottom-nav{ min-height:62px; }
   .main-col{ padding-bottom:calc(62px + 36px + var(--safe-b)); }
+  /* Под панелью мягкая подложка цвета фона, чтобы текст не просвечивал между панелью и «+». */
+  body::after{ content:''; position:fixed; left:0; right:0; bottom:0; height:calc(84px + var(--safe-b)); background:linear-gradient(rgba(238,240,234,0), var(--bg) 55%); pointer-events:none; z-index:40; }
 }
 
 /* Кнопка «+» везде лаймовая, как акцент образца. */
@@ -203,6 +212,7 @@ html[data-sf-split] #fridge-list .product-row[aria-current="true"]{ background:v
 .sidebar .side-item.active{ background:var(--ink)!important; color:#fff!important; }
 .sidebar .sf-shortcuts{ font-size:.75rem; color:var(--muted); border-top:0; }
 @media (min-width:768px){
+  .main-col{ padding-bottom:7rem; }
   .summary-card{ grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr); }
   .hero-photo{ max-height:220px; }
 }
