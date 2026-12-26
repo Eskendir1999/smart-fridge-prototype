@@ -1,8 +1,8 @@
 /* Smart Fridge · device layouts (iPhone, iPhone Duo, iPad 13").
- * Presentation-only layer, same contract as ux/core-flow.js: it never writes data,
+ * Presentation-only layer on top of index.html: it never writes data,
  * never calls RPCs and keeps every existing ID, listener and data array untouched.
  *
- *  phone  – bottom tabs, FAB, bottom sheets, sticky search (CSS only)
+ *  phone  – bottom tabs, FAB, bottom sheets (base styles)
  *  fold   – navigation rail + list/detail for products (iPhone Duo unfolded)
  *  tablet – sidebar + list/detail + shopping-list inspector in landscape + keyboard shortcuts (iPad 13")
  */
@@ -26,6 +26,10 @@
     return s?s.id.replace(/^screen-/,''):'';
   }
   function navButton(name){return document.querySelector('.sidebar .side-item[data-nav="'+name+'"]');}
+
+  // Same as tapping a tab. Not a synthetic click: index.html ignores a second click
+  // on one button within 0.7 s, so a quick "Back" or a repeated shortcut would be lost.
+  function go(name){history=[name];showScreen(name,false);}
 
   function update(){
     const d=device();
@@ -58,15 +62,10 @@
   function isTyping(target){
     return !!target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
   }
-  function openSearch(){
-    navButton('fridge')?.click();
-    const input=document.getElementById('sf-stock-search');
-    if(input){input.focus();input.select();}
-  }
   function openAddProduct(){
     const fab=document.getElementById('fab');
     if(!fab)return;
-    if(getComputedStyle(fab).display==='none')navButton('fridge')?.click();
+    if(getComputedStyle(fab).display==='none')go('fridge');
     if(getComputedStyle(fab).display!=='none')fab.click();
   }
   function onKey(event){
@@ -81,13 +80,11 @@
       const items=Array.from(document.querySelectorAll('.sidebar .side-item[data-nav]'))
         .filter(b=>!b.disabled && b.style.display!=='none');
       const target=items[Number(event.key)-1];
-      if(target){event.preventDefault();target.click();}
+      if(target){event.preventDefault();go(target.dataset.nav);}
       return;
     }
-    if(mod && event.key.toLowerCase()==='k'){event.preventDefault();openSearch();return;}
     if(mod||isTyping(event.target)||document.querySelector('.sheet.open'))return;
-    if(event.key==='/'){event.preventDefault();openSearch();}
-    else if(event.key.toLowerCase()==='n'||event.key.toLowerCase()==='т'){event.preventDefault();openAddProduct();}
+    if(event.key.toLowerCase()==='n'||event.key.toLowerCase()==='т'){event.preventDefault();openAddProduct();}
   }
 
   function init(){
@@ -101,7 +98,7 @@
       const help=document.createElement('div');
       help.className='sf-shortcuts';
       help.setAttribute('aria-label','Сочетания клавиш');
-      help.innerHTML='<b>Клавиатура</b><br><kbd>⌘1</kbd>–<kbd>⌘6</kbd> разделы<br><kbd>⌘K</kbd> или <kbd>/</kbd> поиск<br><kbd>N</kbd> добавить продукт<br><kbd>Esc</kbd> закрыть окно';
+      help.innerHTML='<b>Клавиатура</b><br><kbd>⌘1</kbd>–<kbd>⌘6</kbd> разделы<br><kbd>N</kbd> добавить продукт<br><kbd>Esc</kbd> закрыть окно';
       sidebar.appendChild(help);
     }
 
@@ -120,7 +117,7 @@
       if(!back)return;
       event.preventDefault();
       event.stopPropagation();
-      navButton('fridge')?.click();
+      go('fridge');
     },true);
 
     new MutationObserver(update).observe(main,{subtree:true,attributes:true,attributeFilter:['class']});
