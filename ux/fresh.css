@@ -1,0 +1,161 @@
+/* Smart Fridge · новый вид (декабрь 2026).
+ * Светлый холодный фон, чёрный текст, лаймовый акцент, крупные тонкие цифры,
+ * скруглённые карточки, плавающая тёмная панель вкладок, фото блюд.
+ * Только оформление: данные, ID и обработчики index.html не меняются.
+ * Движение — в ux/fresh.js; при «Уменьшении движения» всё статично. */
+
+:root{
+  --bg:#EEF0EA;
+  --surface:#FFFFFF;
+  --ink:#171A12;
+  --ink-soft:#4E5348;
+  --muted:#8C9188;
+  --line:#E2E5DC;
+  --lime:#CDEB5A;
+  --lime-strong:#B8DA3C;
+  --lime-soft:#F1F8D3;
+  --night:#1B1E16;
+  --fresh:#171A12;
+  --fresh-soft:#F1F8D3;
+  --shadow:0 1px 2px rgba(23,26,18,.04), 0 10px 28px rgba(23,26,18,.06);
+  --radius-lg:28px;
+  --radius-md:20px;
+  --radius-sm:14px;
+  --ease-out:cubic-bezier(.22,1,.36,1);
+}
+
+body{ background:var(--bg); font-family:'Inter',system-ui,sans-serif; letter-spacing:-0.005em; }
+h1,h2,h3,.display{ font-family:'Inter',system-ui,sans-serif; font-weight:650; letter-spacing:-0.025em; }
+.topbar h1{ font-size:1.75rem; font-weight:700; }
+.topbar .greeting{ color:var(--muted); }
+.section-head h2{ font-size:1.0625rem; font-weight:700; }
+.section-head .link{ color:var(--ink); font-weight:600; text-decoration:underline; text-decoration-color:var(--lime-strong); text-decoration-thickness:2px; text-underline-offset:4px; }
+.mobile-brand{ font-family:'Inter',system-ui,sans-serif; font-weight:700; letter-spacing:-0.02em; }
+.visually-hidden{ position:absolute!important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
+
+/* --- Сводка на главной: лаймовая карточка, большая тонкая цифра --- */
+.summary-card{
+  position:relative; overflow:hidden; isolation:isolate;
+  background:linear-gradient(150deg,#E4F59A 0%,var(--lime) 55%,#BFE04A 100%);
+  border-radius:var(--radius-lg); padding:1.375rem 1.375rem 1.25rem; box-shadow:none;
+  display:grid; grid-template-columns:1fr auto auto; grid-template-areas:"main a b" "ring ring ring"; gap:.25rem 1.25rem; align-items:end;
+}
+.summary-card::after{ content:''; position:absolute; right:-40px; top:-60px; width:220px; height:220px; border-radius:50%; background:radial-gradient(closest-side,rgba(255,255,255,.55),rgba(255,255,255,0)); z-index:-1; }
+.summary-card .summary-divider{ display:none; }
+.summary-card > div:nth-child(1){ grid-area:main; }
+.summary-card > div:nth-child(3){ grid-area:a; }
+.summary-card > div:nth-child(5){ grid-area:b; }
+.summary-card .num{ font-family:'Inter',system-ui,sans-serif; color:var(--ink); font-weight:300; font-size:1.75rem; letter-spacing:-0.03em; font-variant-numeric:tabular-nums; }
+.summary-card > div:nth-child(1) .num{ font-size:4.25rem; font-weight:200; letter-spacing:-0.055em; line-height:.9; }
+.summary-card .label{ color:rgba(23,26,18,.62); font-weight:600; font-size:.75rem; }
+.summary-card > div:nth-child(1) .label{ font-size:.875rem; color:var(--ink); }
+.fresh-meter{ grid-area:ring; margin-top:.875rem; height:6px; border-radius:999px; background:rgba(23,26,18,.12); overflow:hidden; }
+.fresh-meter i{ display:block; height:100%; width:var(--fresh-pct,0%); background:var(--ink); border-radius:inherit; transition:width 1.1s var(--ease-out); }
+
+/* --- Карточки --- */
+.expire-card, .recipe-card, .suggest-card, .meal-card, .save-banner, .info-tile, .md-card{ border-radius:var(--radius-md); box-shadow:var(--shadow); border:0; }
+.expire-card{ width:140px; }
+.chip{ border:0; background:var(--surface); box-shadow:var(--shadow); }
+.chip .dot{ background:var(--lime-strong); box-shadow:0 0 0 3px var(--lime-soft); }
+.save-banner{ background:var(--night)!important; color:#F2F4EC; }
+.save-banner .t{ color:#fff; }
+.save-banner .s{ color:rgba(242,244,236,.66); }
+
+/* Карточки блюд: большое фото и подпись поверх */
+.recipe-card{ width:232px; border-radius:var(--radius-lg); }
+.recipe-img, .suggest-photo{ aspect-ratio:4/3; background:linear-gradient(140deg,#F4F7E9,#E3EAD2); font-size:2.25rem; }
+.recipe-img img, .suggest-photo img, .fresh-photo{ width:100%; height:100%; object-fit:cover; display:block; }
+.recipe-body .t, .suggest-body .t{ font-weight:650; letter-spacing:-0.015em; }
+.meal-card .ic.has-photo{ width:56px; height:56px; border-radius:16px; overflow:hidden; flex-shrink:0; }
+.meal-card .ic.has-photo img{ width:100%; height:100%; object-fit:cover; display:block; }
+.meal-card .portion{ background:var(--lime-soft); color:var(--ink); }
+
+/* Строки продуктов */
+.product-row{ border:0; box-shadow:var(--shadow); border-radius:var(--radius-md); }
+.product-row[hidden]{ display:none!important; }
+.product-row.bought{ background:var(--lime-soft); }
+.cart-bought{ background:var(--ink)!important; color:#fff!important; border-radius:999px!important; }
+
+/* Кнопки */
+.primary-btn{ background:var(--ink); color:#fff; border-radius:999px; font-weight:650; letter-spacing:-0.01em; }
+.secondary-btn{ border-radius:999px; background:var(--surface); border:1px solid var(--line); }
+.segmented{ background:rgba(23,26,18,.06); border-radius:999px; padding:4px; }
+.seg-btn{ border-radius:999px; }
+.seg-btn.active{ background:var(--surface); color:var(--ink); box-shadow:0 1px 3px rgba(23,26,18,.12); }
+
+/* Поиск по продуктам */
+.stock-search{ padding:0 1.25rem .5rem; }
+.stock-search input{ width:100%; min-height:48px; border-radius:999px; border:0; background:var(--surface); box-shadow:var(--shadow); padding:0 1.125rem 0 2.75rem; font:500 .9375rem 'Inter',system-ui,sans-serif; color:var(--ink);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%238C9188' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m13 13 3.5 3.5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:1rem center; }
+.stock-search-count{ font-size:.8125rem; color:var(--muted); padding:.375rem .5rem 0; min-height:1.25rem; }
+
+/* Сколько использовать */
+.use-qty-field{ margin-top:.75rem; }
+.use-qty-row{ display:flex; align-items:center; gap:.5rem; }
+.use-qty-row input{ flex:1; }
+.use-qty-row span{ font-weight:600; color:var(--ink-soft); min-width:2rem; }
+
+/* Форма «Добавить в покупки» */
+.cart-add{ display:block; }
+.cart-add-grid{ display:grid; grid-template-columns:1fr 1fr; gap:.625rem; }
+
+/* Карточка продукта: крупная шапка */
+.hero-photo{ border-radius:var(--radius-lg); margin:0 1.25rem; background:linear-gradient(150deg,#F6F9EC,#E5EDD3); overflow:hidden; }
+.info-tile .v{ font-weight:300; font-size:1.5rem; letter-spacing:-0.03em; }
+
+/* --- Телефон: плавающая тёмная панель вкладок --- */
+@media (max-width:767px){
+  .bottom-nav{
+    left:12px; right:12px; bottom:calc(10px + var(--safe-b));
+    background:var(--night); border:0; border-radius:30px; padding:6px;
+    box-shadow:0 12px 32px rgba(23,26,18,.28); gap:2px;
+    -webkit-backdrop-filter:none; backdrop-filter:none;
+  }
+  .nav-item{ color:rgba(242,244,236,.62); border-radius:24px; min-height:50px; font-size:10px; transition:background .25s var(--ease-out), color .25s var(--ease-out); }
+  .nav-item .ic{ filter:grayscale(1) brightness(1.6); transition:filter .25s; }
+  .nav-item.active{ background:var(--lime); color:var(--ink); }
+  .nav-item.active .ic{ filter:none; }
+  .fab{ background:var(--lime); color:var(--ink); bottom:calc(var(--nav-h) + 30px + var(--safe-b)); box-shadow:0 10px 26px rgba(120,150,20,.35); font-weight:300; font-size:2rem; }
+  .main-col{ padding-bottom:calc(var(--nav-h) + 40px + var(--safe-b)); }
+  .cart-badge{ background:#FF6B4A; }
+}
+
+/* --- iPad и раскрытый iPhone Duo: светлая колонка меню --- */
+.sidebar{ background:var(--surface); }
+.sidebar .side-item.active{ background:var(--lime)!important; color:var(--ink)!important; }
+
+/* --- Меню «Что добавить?» --- */
+.sheet{ background:rgba(255,255,255,.94); border-radius:30px 30px 0 0; }
+#add-sheet{ display:grid; grid-template-columns:1fr 1fr; gap:.625rem; }
+#add-sheet .sheet-handle, #add-sheet h3, #add-sheet .sheet-cancel{ grid-column:1 / -1; }
+#add-sheet h3{ font-size:1.375rem; font-weight:700; margin-bottom:.25rem; }
+#add-sheet .sheet-option{ flex-direction:column; align-items:flex-start; justify-content:space-between; gap:.75rem; min-height:112px; padding:.875rem; border:0; border-radius:var(--radius-md); background:var(--bg); font-size:.875rem; line-height:1.25; }
+#add-sheet .sheet-option .ic{ width:44px; height:44px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:1.375rem; background:#fff; box-shadow:0 2px 6px rgba(23,26,18,.06); }
+#add-sheet .sheet-option:nth-of-type(1) .ic{ background:#FFE7D6; }
+#add-sheet .sheet-option:nth-of-type(2) .ic{ background:#E3EEFF; }
+#add-sheet .sheet-option:nth-of-type(3) .ic{ background:var(--lime-soft); }
+#add-sheet .sheet-option:nth-of-type(4) .ic{ background:#F1E6FF; }
+#add-sheet .sheet-option:nth-of-type(5) .ic{ background:#FFF3C4; }
+#add-sheet .sheet-option:last-of-type{ grid-column:1 / -1; min-height:72px; flex-direction:row; align-items:center; justify-content:flex-start; }
+
+/* --- Движение. Классы ставит ux/fresh.js; без него всё видно сразу. --- */
+@media (prefers-reduced-motion:no-preference){
+  html.fresh-motion .fresh-enter{ animation:freshRise .52s var(--ease-out) both; animation-delay:calc(var(--i,0) * 55ms); }
+  html.fresh-motion .fresh-slide{ animation:freshSlide .5s var(--ease-out) both; animation-delay:calc(var(--i,0) * 60ms); }
+  html.fresh-motion #add-sheet.open .sheet-option{ animation:freshPop .42s var(--ease-out) both; }
+  html.fresh-motion #add-sheet.open .sheet-option:nth-of-type(2){ animation-delay:40ms; }
+  html.fresh-motion #add-sheet.open .sheet-option:nth-of-type(3){ animation-delay:80ms; }
+  html.fresh-motion #add-sheet.open .sheet-option:nth-of-type(4){ animation-delay:120ms; }
+  html.fresh-motion #add-sheet.open .sheet-option:nth-of-type(5){ animation-delay:160ms; }
+  html.fresh-motion .fresh-photo{ animation:freshPhoto .7s var(--ease-out) both; }
+  html.fresh-motion .fab:active{ transform:scale(.9) rotate(45deg); transition:transform .2s var(--ease-out); }
+}
+@keyframes freshRise{ from{ opacity:0; transform:translateY(18px) scale(.985); } to{ opacity:1; transform:none; } }
+@keyframes freshSlide{ from{ opacity:0; transform:translateX(28px); } to{ opacity:1; transform:none; } }
+@keyframes freshPop{ from{ opacity:0; transform:translateY(14px) scale(.94); } to{ opacity:1; transform:none; } }
+@keyframes freshPhoto{ from{ opacity:0; transform:scale(1.08); } to{ opacity:1; transform:none; } }
+@media (prefers-reduced-motion:reduce){
+  .fresh-meter i, .nav-item, .nav-item .ic{ transition:none!important; }
+}

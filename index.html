@@ -21,7 +21,7 @@
 <link rel="icon" href="/icons/icon-192.png" type="image/png">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
 :root{
@@ -830,6 +830,7 @@ img{ animation:imgFadeIn .25s ease; }
 }
 </style>
 <link rel="stylesheet" href="/ux/device-layout.css">
+<link rel="stylesheet" href="/ux/fresh.css">
 </head>
 <body>
 
@@ -887,12 +888,12 @@ img{ animation:imgFadeIn .25s ease; }
 
   <nav class="sidebar">
     <div class="brand">🧊 Smart Fridge</div>
-    <button class="side-item active" data-nav="home"><span>🏠</span>Home</button>
-    <button class="side-item" data-nav="fridge"><span>🥬</span>Fridge</button>
-    <button class="side-item" data-nav="vision"><span>📷</span>Vision</button>
+    <button class="side-item active" data-nav="home"><span>🏠</span>Сегодня</button>
+    <button class="side-item" data-nav="fridge"><span>🥬</span>Продукты</button>
+    <button class="side-item" data-nav="vision"><span>📷</span>Сканировать</button>
     <button class="side-item" data-nav="diet"><span>🥗</span>Диета</button>
     <button class="side-item" data-nav="recipes"><span>📖</span>Рецепты</button>
-    <button class="side-item" data-nav="cart"><span>🛒</span>Корзина</button>
+    <button class="side-item" data-nav="cart"><span>🛒</span>Покупки</button>
     <div class="divider"></div>
     <button class="side-item" data-nav="profile"><span>👤</span>Профиль</button>
   </nav>
@@ -964,6 +965,11 @@ img{ animation:imgFadeIn .25s ease; }
       </div>
       <div class="suggest-row" id="suggest-row"></div>
 
+      <div class="stock-search">
+        <label for="stock-search" class="visually-hidden">Поиск по продуктам</label>
+        <input id="stock-search" type="search" placeholder="Найти продукт" autocomplete="off" enterkeyhint="search">
+        <div class="stock-search-count" id="stock-search-count" aria-live="polite"></div>
+      </div>
       <div class="segmented">
         <button class="seg-btn active" data-compartment="fridge">❄️ Холодильник</button>
         <button class="seg-btn" data-compartment="freezer">🧊 Морозилка</button>
@@ -988,6 +994,7 @@ img{ animation:imgFadeIn .25s ease; }
           <div class="info-tile"><div class="l">Годен до</div><div class="v" id="product-exp">через 2 дня</div></div>
         </div>
         <button class="primary-btn" id="edit-open-btn">Изменить</button>
+        <div class="form-field use-qty-field"><label for="use-product-qty">Сколько использовать</label><div class="use-qty-row"><input id="use-product-qty" type="number" min="0" step="any" inputmode="decimal"><span id="use-product-unit">шт</span></div></div>
         <button class="secondary-btn" id="use-product-btn">✓ Использовать</button>
         <button class="secondary-btn" id="toss-product-btn" style="color:var(--danger); border-color:#F0D3D3">🗑 Выбросить</button>
       </div>
@@ -1462,6 +1469,14 @@ img{ animation:imgFadeIn .25s ease; }
           <div><div class="num" id="cart-count">0</div><div class="label" id="cart-count-label">позиций</div></div>
         </div>
       </div>
+      <form class="section cart-add" id="cart-add-form" autocomplete="off">
+        <div class="form-field"><label for="cart-add-name">Добавить в покупки</label><input id="cart-add-name" placeholder="Название продукта" maxlength="160"></div>
+        <div class="cart-add-grid">
+          <div class="form-field"><label for="cart-add-qty">Количество</label><input id="cart-add-qty" type="number" inputmode="decimal" step="any" min="0" value="1"></div>
+          <div class="form-field"><label for="cart-add-unit">Единица</label><select id="cart-add-unit"><option>шт</option><option>г</option><option>кг</option><option>мл</option><option>л</option></select></div>
+        </div>
+        <button class="primary-btn" id="cart-add-btn" type="submit">Добавить в покупки</button>
+      </form>
       <div class="fridge-list" id="cart-list"></div>
       <div class="section cart-where" id="cart-where" hidden>
         <h2>Где купить</h2>
@@ -1568,12 +1583,12 @@ img{ animation:imgFadeIn .25s ease; }
 </div>
 
 <nav class="bottom-nav">
-  <button class="nav-item active" data-nav="home"><span class="ic">🏠</span>Home</button>
-  <button class="nav-item" data-nav="fridge"><span class="ic">🥬</span>Fridge</button>
-  <button class="nav-item" data-nav="vision"><span class="ic">📷</span>Vision</button>
+  <button class="nav-item active" data-nav="home"><span class="ic">🏠</span>Сегодня</button>
+  <button class="nav-item" data-nav="fridge"><span class="ic">🥬</span>Продукты</button>
+  <button class="nav-item" data-nav="vision"><span class="ic">📷</span>Сканировать</button>
   <button class="nav-item" data-nav="diet"><span class="ic">🥗</span>Диета</button>
   <button class="nav-item" data-nav="recipes"><span class="ic">📖</span>Рецепты</button>
-  <button class="nav-item" data-nav="cart"><span class="ic" style="position:relative">🛒<span class="cart-badge" id="cart-badge" style="display:none">0</span></span>Корзина</button>
+  <button class="nav-item" data-nav="cart"><span class="ic" style="position:relative">🛒<span class="cart-badge" id="cart-badge" style="display:none">0</span></span>Покупки</button>
 </nav>
 
 <button class="fab" id="fab" data-mode="meal" style="display:none">+</button>
@@ -2080,6 +2095,8 @@ function openProduct(listName, idx, opts={}){
     ? `${compartmentLabel} · ${p.location}`
     : compartmentLabel;
   document.getElementById('product-qty').textContent = formatQty(p);
+  document.getElementById('use-product-qty').value = p.qtyNum;
+  document.getElementById('use-product-unit').textContent = p.unit || 'шт';
   const expEl = document.getElementById('product-exp');
   const isExpired = listName!=='freezer' && days<=0;
   expEl.textContent = listName==='freezer' ? '−18°C' : (isExpired?'срок истёк': `через ${expiryLabel(days)}`);
@@ -2223,7 +2240,28 @@ function setLoadState(state){
 }
 window.addEventListener('online', () => { if(loadState === 'error' || loadState === 'stale') loadUserData(); });
 
+// Поиск по продуктам: прячет строки, в названии которых нет введённого текста.
+function applyStockSearch(){
+  const input = document.getElementById('stock-search');
+  const needle = (input ? input.value : '').trim().toLowerCase().replace(/ё/g, 'е');
+  const rows = document.querySelectorAll('#fridge-list .product-row');
+  let shown = 0;
+  rows.forEach(row => {
+    const name = (row.querySelector('.product-info .n')?.textContent || '').toLowerCase().replace(/ё/g, 'е');
+    const hit = !needle || name.includes(needle);
+    row.hidden = !hit;
+    if(hit) shown++;
+  });
+  const count = document.getElementById('stock-search-count');
+  if(count) count.textContent = needle ? (shown ? `Найдено: ${shown}` : 'Ничего не найдено. Очистите поиск.') : '';
+  return shown;
+}
+document.getElementById('stock-search').addEventListener('input', applyStockSearch);
 function renderFridgeList(compartment){
+  renderFridgeListRows(compartment);
+  applyStockSearch();
+}
+function renderFridgeListRows(compartment){
   if(!userDataLoaded) return; // до загрузки остаются серые заглушки
   const list = document.getElementById('fridge-list');
   const data = compartment === 'freezer' ? freezerData : fridgeData;
@@ -2939,9 +2977,32 @@ document.getElementById('save-edit-btn').addEventListener('click', ()=>{
   openProduct(currentProduct.list, currentProduct.idx, {push:false});
 });
 
+// Сколько использовать: пустое поле, 0 или больше остатка не отправляем.
+// Всё количество — продукт уходит из списка; часть — остаток остаётся.
+function useAmountFrom(value, available){
+  const n = parseFloat(String(value).replace(',', '.'));
+  if(!(n > 0) || n > available + 1e-9) return null;
+  return Math.min(n, available);
+}
 document.getElementById('use-product-btn').addEventListener('click', ()=>{
   if(!currentProduct) return;
   const arr = getArr(currentProduct.list);
+  const current = arr[currentProduct.idx];
+  if(!current) return;
+  const amount = useAmountFrom(document.getElementById('use-product-qty').value, current.qtyNum);
+  if(amount === null){ showToast('Укажите количество больше нуля и не больше остатка', true); return; }
+  if(amount < current.qtyNum){
+    const kg = estimateKg({qtyNum: amount, unit: current.unit});
+    usedWeightKg += kg;
+    const pending = dbLogFoodEvent(current, 'used', kg, amount);
+    current.qtyNum = +(current.qtyNum - amount).toFixed(3);
+    dbSaveStats();
+    updateSummary();
+    renderFridgeList(currentCompartment);
+    offerUndo(`«${current.name}»: использовано ${amount} ${current.unit}`, pending);
+    openProduct(currentProduct.list, currentProduct.idx, {push:false});
+    return;
+  }
   const [item] = arr.splice(currentProduct.idx, 1);
   currentProduct = null;
   const kg = estimateKg(item);
@@ -4480,6 +4541,26 @@ function addMissingToCart(name){
   }
   return null;
 }
+// Своя позиция в покупки: название и количество из формы на экране «Покупки».
+function cartDraftFrom(name, qty, unit){
+  const n = String(name || '').trim().slice(0, 160);
+  const amount = parseFloat(String(qty).replace(',', '.'));
+  if(!n || !(amount > 0)) return null;
+  return {name: n, qtyNum: amount, unit: unit || 'шт'};
+}
+document.getElementById('cart-add-form').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const nameEl = document.getElementById('cart-add-name'), qtyEl = document.getElementById('cart-add-qty'), unitEl = document.getElementById('cart-add-unit');
+  const draft = cartDraftFrom(nameEl.value, qtyEl.value, unitEl.value);
+  if(!draft){ showToast('Введите название и количество больше нуля', true); return; }
+  const entry = findCatalog(draft.name);
+  const item = {...draft, emoji: entry ? entry.emoji : '🛒'};
+  cartData.push(item);
+  renderCart(); updateCartBadge();
+  nameEl.value = ''; qtyEl.value = '1';
+  const res = await dbInsertCart(item);
+  if(res) showToast('Добавлено в покупки');
+});
 // Что нужно на неделю по текущему меню (с заменами), а не по фиксированному списку.
 function weekRequiredItems(){
   const profile = getCurrentProfile();
@@ -4590,7 +4671,7 @@ function renderCart(){
     list.innerHTML = cartData.map((p, idx) => `
       <div class="product-row">
         <div class="product-thumb">${productThumbHtml(p)}</div>
-        <div class="product-info"><div class="n">${p.name}</div><div class="q">${formatQty(p)}</div></div>
+        <div class="product-info"><div class="n">${escapeHtml(p.name)}</div><div class="q">${escapeHtml(formatQty(p))}</div></div>
         <a class="cart-arbuz" href="${arbuzSearchUrl(p.name)}" target="_blank" rel="noopener" aria-label="Найти «${escapeHtml(p.name)}» на Arbuz">Arbuz ↗</a>
         <button data-bought="${idx}" class="cart-bought">Куплено</button>
       </div>`).join('');
@@ -5360,10 +5441,13 @@ async function dbBuyCart(cartItem, newItem, compartment){
   return res;
 }
 async function dbSaveStats(){ /* server keeps food_stats */ }
-async function dbLogFoodEvent(item, action, qtyKg){
+async function dbLogFoodEvent(item, action, qtyKg, amount){
   if(!item._id || !item._row) return notSavedYet();
-  return stockOp(action === 'wasted' ? 'wasted' : 'used', {id:item._id, amount:item._row.qty_num,
+  const res = await stockOp(action === 'wasted' ? 'wasted' : 'used', {id:item._id, amount: amount ?? item._row.qty_num,
     expected_qty:item._row.qty_num, expected_unit:item._row.unit});
+  // Часть продукта: сервер вернул новый остаток, следующая операция сверяется с ним.
+  if(res && amount != null) item._row = rowFrom(res.data, 'fridge_items', item._id) || item._row;
+  return res;
 }
 
 /* ---- «Отменить» после действия со складом и защита от двойного нажатия ---- */
@@ -6440,5 +6524,6 @@ if(!window.sfBooted) document.body.insertAdjacentHTML('beforeend', '<div class="
 <script src="/quick-add/parse.js"></script>
 <script src="/quick-add/ui.js"></script>
 <script src="/ux/device-layout.js" defer></script>
+<script src="/ux/fresh.js" defer></script>
 </body>
 </html>
