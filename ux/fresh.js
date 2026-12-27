@@ -153,7 +153,36 @@
     });
   }
 
+  // Верхняя стеклянная полоса как в iOS: появляется при прокрутке, с коротким названием экрана.
+  let navbar = null;
+  function screenTitle(screen){
+    if(!screen) return '';
+    if(screen.id === 'screen-home') return 'Сегодня';
+    if(screen.id === 'screen-product') return document.getElementById('product-name')?.textContent || '';
+    return screen.querySelector('.topbar h1, h1')?.textContent?.trim() || '';
+  }
+  function syncNavbar(e){
+    if(!navbar) return;
+    const screen = document.querySelector('.main-col > .screen.active');
+    const t = e && e.target && e.target.nodeType === 1 && e.target !== document.documentElement ? e.target : null;
+    const y = Math.max(window.scrollY || 0, document.querySelector('.main-col')?.scrollTop || 0, screen?.scrollTop || 0, t?.scrollTop || 0);
+    const title = screenTitle(screen);
+    if(navbar.textContent !== title) navbar.textContent = title;
+    root.classList.toggle('sf-scrolled', y > 56 && !!title);
+  }
+  function glassBack(){
+    document.querySelectorAll('.back-btn').forEach(b => {
+      b.classList.add('sf-glass-btn');
+      if(!b.hasAttribute('aria-label')) b.setAttribute('aria-label', 'Назад');
+    });
+  }
+
   function init(){
+    navbar = document.createElement('div');
+    navbar.className = 'sf-navbar'; navbar.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(navbar);
+    document.addEventListener('scroll', syncNavbar, {capture:true, passive:true});
+    glassBack();
     const sheetTitle = document.querySelector('#add-sheet h3');
     if(sheetTitle) sheetTitle.textContent = 'Что добавить?';
     labelSheets();
@@ -192,7 +221,7 @@
       let was = screen.classList.contains('active');
       new MutationObserver(() => {
         const now = screen.classList.contains('active');
-        if(now && !was) animateScreen(screen);
+        if(now && !was){ animateScreen(screen); root.classList.remove('sf-scrolled'); requestAnimationFrame(syncNavbar); }
         was = now;
       }).observe(screen, {attributes:true, attributeFilter:['class']});
     });
