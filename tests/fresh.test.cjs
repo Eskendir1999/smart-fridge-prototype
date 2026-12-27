@@ -151,3 +151,13 @@ test('screen titles match the menu', () => {
   assert.ok(html.includes('<h1>Продукты</h1>') && html.includes('<h1>Покупки</h1>'));
   assert.ok(!html.includes('<h1>Холодильник</h1>') && !html.includes('<h1>Корзина</h1>'));
 });
+
+test('Liquid Glass stays on the control layer and turns solid with reduced transparency or more contrast', () => {
+  const glass = css.slice(css.indexOf('Liquid Glass: вид как у приложения iPhone'));
+  assert.ok(/\.bottom-nav, \.fab, \.sf-glass-btn, \.sheet, \.sf-navbar\{[^}]*backdrop-filter/.test(glass), 'glass only on bar, +, back, sheets, top bar');
+  assert.ok(!/\.(product-row|recipe-card|summary-card|expire-card)[^{]*\{[^}]*backdrop-filter/.test(glass), 'no glass on content');
+  const solid = glass.slice(glass.indexOf('@media (prefers-reduced-transparency:reduce)'));
+  assert.ok(/backdrop-filter:none/.test(solid.slice(0, solid.indexOf('}\n}') + 3)));
+  assert.ok(glass.includes('@media (prefers-contrast:more)'));
+  assert.ok(js.includes("b.setAttribute('aria-label', 'Назад')"), 'round back button keeps its name');
+});

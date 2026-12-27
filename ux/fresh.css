@@ -245,7 +245,12 @@ html[data-sf-split] #fridge-list .product-row[aria-current="true"]{ background:v
   html.fresh-motion .fresh-photo, html.fresh-motion .hero-photo-media img{ animation:freshPhoto .6s var(--ease-out) both; }
   html.fresh-motion .fab:active{ transform:scale(.92) rotate(45deg); transition:transform .2s var(--ease-out); }
   html.fresh-motion .nav-item.active .ic{ animation:freshPop .35s var(--ease-out) both; }
+  html.fresh-motion #screen-product.active, html.fresh-motion #screen-recipe-detail.active, html.fresh-motion #screen-edit.active{ animation:sfPush .42s cubic-bezier(.32,.72,0,1) both; }
+  html.fresh-motion .sf-navbar{ transition:opacity .2s ease, transform .25s var(--ease-out); }
+  html.fresh-motion .nav-item{ transition:background .3s var(--ease-out), color .3s var(--ease-out), transform .25s var(--ease-out); }
+  html.fresh-motion .nav-item:active, html.fresh-motion .sf-glass-btn:active, html.fresh-motion .fab:active{ transform:scale(.94); }
 }
+@keyframes sfPush{ from{ opacity:.4; transform:translateX(32%); } to{ opacity:1; transform:none; } }
 @keyframes freshRise{ from{ opacity:0; transform:translateY(16px); } to{ opacity:1; transform:none; } }
 @keyframes freshSlide{ from{ opacity:0; transform:translateX(24px); } to{ opacity:1; transform:none; } }
 @keyframes freshPop{ from{ opacity:0; transform:translateY(10px) scale(.95); } to{ opacity:1; transform:none; } }
@@ -257,3 +262,130 @@ html[data-sf-split] #fridge-list .product-row[aria-current="true"]{ background:v
   .fresh-photo, .hero-photo-media img{ animation:freshFade .3s ease-out both; }
 }
 @keyframes freshFade{ from{ opacity:0; } to{ opacity:1; } }
+
+
+/* =====================================================================
+ * Liquid Glass: вид как у приложения iPhone (iOS 26).
+ * По правилам Apple стекло только у слоя управления: панель вкладок, «+», верхняя панель
+ * при прокрутке, кнопка «Назад», нижние листы. Содержимое остаётся на обычном фоне.
+ * Цвет на стекле — только у главного действия («+» и основная кнопка), подписи монохромные.
+ * При «Уменьшении прозрачности» и «Увеличении контраста» стекло становится сплошным.
+ * ===================================================================== */
+:root{
+  --bg:#F2F2F7;                     /* systemGroupedBackground */
+  --surface:#FFFFFF;
+  --ink:#000000;
+  --ink-soft:#3C3C43;
+  --muted:#6C6C70;                  /* 4.9:1 на фоне */
+  --line:rgba(60,60,67,.18);
+  --field-line:#8E8E93;
+  --fill:rgba(118,118,128,.12);
+  --danger:#D70015;
+  --glass-bg:rgba(255,255,255,.58);
+  --glass-edge:rgba(255,255,255,.75);
+  --glass-shadow:0 10px 30px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.06);
+  --glass-blur:blur(22px) saturate(190%);
+  --radius-lg:26px;
+  --radius-md:22px;
+}
+body, body *:not(code):not(pre){ font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', system-ui, sans-serif!important; }
+body{ letter-spacing:-0.01em; }
+
+/* Стекло: светлая полупрозрачная основа, размытие, блик по верхней кромке */
+.bottom-nav, .fab, .sf-glass-btn, .sheet, .sf-navbar{
+  -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur);
+}
+.sf-glass, .bottom-nav, .sf-glass-btn{
+  background:var(--glass-bg)!important;
+  border:1px solid var(--glass-edge)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(0,0,0,.04), var(--glass-shadow)!important;
+}
+
+/* Заголовки как в iOS: крупный слева, при прокрутке маленький по центру на стеклянной полосе */
+.topbar h1{ font-size:2.125rem; font-weight:700; letter-spacing:.01em; }
+.section-head h2{ font-size:1.375rem; font-weight:700; letter-spacing:.01em; }
+.sf-navbar{ position:fixed; left:0; right:0; top:0; z-index:45; height:calc(44px + var(--safe-t)); padding-top:var(--safe-t);
+  display:flex; align-items:center; justify-content:center; font-size:1.0625rem; font-weight:600; color:var(--ink);
+  background:rgba(242,242,247,.72); border-bottom:.5px solid rgba(60,60,67,.18); opacity:0; pointer-events:none; transform:translateY(-6px); }
+html.sf-scrolled .sf-navbar{ opacity:1; transform:none; }
+@media (min-width:768px){ .sf-navbar{ display:none; } }
+
+/* Списки как в «Настройках»: одна белая группа, тонкие разделители после картинки */
+@media (max-width:767px){
+  #fridge-list, #cart-list{ gap:0; padding:0; margin:0 1.25rem 6.25rem; background:var(--surface); border-radius:var(--radius-md); overflow:hidden; }
+  #cart-list{ margin-bottom:0; }
+  #cart-list:empty{ display:none; }
+  #fridge-list .product-row, #cart-list .product-row{ position:relative; border-radius:0; box-shadow:none; background:none; min-height:64px; padding:.5rem 1rem; }
+  #fridge-list .product-row + .product-row::before, #cart-list .product-row + .product-row::before{ content:''; position:absolute; top:0; right:0; left:76px; border-top:.5px solid rgba(60,60,67,.29); }
+  #fridge-list .skeleton{ margin:.5rem 1rem; }
+  #fridge-list > .placeholder, #fridge-list > .primary-btn{ margin:1rem; }
+  .product-thumb{ border-radius:12px; }
+}
+.product-info .n{ font-size:1.0625rem; font-weight:500; letter-spacing:-0.02em; }
+.product-info .q{ color:var(--muted); font-size:.9375rem; }
+#low-stock-row{ border-radius:var(--radius-md); box-shadow:none; }
+#low-stock-row .chip{ font-size:1.0625rem; min-height:48px; }
+#low-stock-row .chip + .chip{ border-top:.5px solid rgba(60,60,67,.29); }
+.expire-card, .recipe-card, .suggest-card, .info-tile, .ck-card, .ck-hero{ box-shadow:none; }
+
+/* Кнопки iOS: главное действие залито акцентом, остальное — серая заливка, удаление — красный текст */
+.primary-btn{ background:var(--lime); color:#000; font-weight:600; font-size:1.0625rem; min-height:52px; letter-spacing:-0.02em; }
+.secondary-btn{ background:var(--fill); border:0; color:#000; font-weight:600; font-size:1.0625rem; }
+.toss-btn{ font-size:1.0625rem; font-weight:500; }
+.cart-bought{ background:var(--fill)!important; color:#000!important; }
+
+/* Поля и поиск iOS: серая капсула, без рамки у поиска */
+.stock-search input{ border:0; background-color:var(--fill); min-height:44px; font-size:1.0625rem;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%236C6C70' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m13 13 3.5 3.5'/%3E%3C/svg%3E"); }
+.stock-search input::placeholder{ color:#6C6C70; }
+.form-field input, .form-field select, .use-qty-row input{ border:1px solid var(--field-line); border-radius:12px; font-size:1.0625rem; }
+
+/* Переключатель как в iOS: серая дорожка, белый бегунок */
+.segmented, .ck-seg{ background:var(--fill); padding:3px; }
+.seg-btn.active, .ck-seg button.on{ background:#fff; color:#000; font-weight:600; box-shadow:0 3px 8px rgba(0,0,0,.12), 0 1px 1px rgba(0,0,0,.04); }
+.seg-btn, .ck-seg button{ color:#000; }
+.ck-chips button{ box-shadow:none; background:var(--fill); }
+.ck-chips button.on{ background:#000; color:#fff; }
+
+/* Телефон: стеклянная панель вкладок и отдельный стеклянный «+», как кнопка поиска в iOS 26 */
+@media (max-width:767px){
+  .bottom-nav{ border-radius:34px; padding:4px; min-height:64px; }
+  .nav-item{ color:#000; font-size:.6875rem; font-weight:600; border-radius:28px; min-height:54px; }
+  .nav-item .ic svg{ width:24px; height:24px; }
+  .nav-item.active{ background:rgba(205,235,90,.55); color:#000; }
+  .nav-item.active .ic{ color:#000; }
+  .nav-item.active .ic svg{ stroke-width:2.3; }
+  .fab{ width:62px; height:62px; right:10px; bottom:calc(11px + var(--safe-b)); border-radius:50%;
+    background:rgba(205,235,90,.82)!important; color:#000; border:1px solid rgba(255,255,255,.7)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9), var(--glass-shadow)!important; font-weight:300; }
+  .bottom-nav{ right:calc(10px + 62px + 8px); }
+  body::after{ background:linear-gradient(rgba(242,242,247,0), rgba(242,242,247,.85) 70%); height:calc(70px + var(--safe-b)); }
+  /* Кнопка «Назад» — стеклянный круг со стрелкой, как в iOS 26 */
+  .back-row{ position:sticky; top:0; z-index:46; padding-top:calc(.5rem + var(--safe-t)); }
+  .back-btn.sf-glass-btn{ width:44px; height:44px; padding:0; border-radius:50%; justify-content:center; font-size:0; color:#000; }
+  .back-btn.sf-glass-btn::before{ content:''; width:11px; height:11px; border:solid #000; border-width:0 0 2.5px 2.5px; transform:translateX(2px) rotate(45deg); }
+}
+.fab{ background:var(--lime); }
+
+/* Нижний лист iOS 26: парит над краями, большой радиус, стеклянный фон */
+.sheet{ background:rgba(250,250,252,.86); border-radius:34px; }
+@media (max-width:767px){ .sheet{ left:8px; right:8px; bottom:calc(8px + var(--safe-b)); border-radius:38px; box-shadow:0 20px 60px rgba(0,0,0,.25); } }
+.sheet-handle{ width:36px; height:5px; border-radius:3px; background:rgba(60,60,67,.3); }
+#add-sheet .sheet-option{ border-top:.5px solid rgba(60,60,67,.29); font-weight:500; font-size:1.0625rem; }
+#add-sheet .sheet-option:first-of-type{ border-top:0; }
+.sheet-cancel{ background:var(--fill); font-weight:600; font-size:1.0625rem; }
+
+/* Сводка остаётся лаймовой карточкой — это содержимое, не стекло */
+.summary-card > div:nth-child(1) .num{ font-weight:300; }
+.save-banner{ background:#1C1C1E!important; }
+
+/* Уменьшение прозрачности и увеличение контраста: сплошные панели, чёткие края */
+@media (prefers-reduced-transparency:reduce){
+  .bottom-nav, .sf-glass-btn, .sheet, .sf-navbar{ background:#F9F9F9!important; -webkit-backdrop-filter:none; backdrop-filter:none; }
+  .fab{ background:var(--lime)!important; }
+}
+@media (prefers-contrast:more){
+  .bottom-nav, .sf-glass-btn, .sheet, .sf-navbar{ background:#FFFFFF!important; border:1px solid #000!important; -webkit-backdrop-filter:none; backdrop-filter:none; }
+  .fab{ border:1px solid #000!important; }
+  :root{ --muted:#3C3C43; --field-line:#3C3C43; }
+}
