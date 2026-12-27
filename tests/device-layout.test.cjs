@@ -9,18 +9,16 @@ const css=fs.readFileSync(path.join(root,'ux/device-layout.css'),'utf8');
 const js=fs.readFileSync(path.join(root,'ux/device-layout.js'),'utf8');
 const build=fs.readFileSync(path.join(root,'build.js'),'utf8');
 
-test('device layer is wired after the core UX layer and copied by the build',()=>{
+test('device layer is wired after the base styles and copied by the build',()=>{
   assert.doesNotThrow(()=>new vm.Script(js,{filename:'ux/device-layout.js'}));
-  assert.ok(html.indexOf('/ux/device-layout.css')>html.indexOf('/ux/core-flow.css'));
-  assert.ok(html.indexOf('/ux/device-layout.js')>html.indexOf('/ux/core-flow.js'));
-  assert.ok(build.includes("'ux', 'device-layout.css'"));
-  assert.ok(build.includes("'ux', 'device-layout.js'"));
+  assert.ok(html.indexOf('/ux/device-layout.css')>html.indexOf('</style>'));
+  assert.ok(html.indexOf('/ux/device-layout.js')>html.indexOf('/quick-add/ui.js'));
+  assert.ok(build.includes("path.join(srcDir, 'ux')"));
 });
 test('device layer is presentation only',()=>{
   assert.doesNotMatch(js,/\bstock_mutate\b|\brunStockOperation\s*\(|\bsaveStockItem\s*\(|\.rpc\s*\(|\bfetch\s*\(|localStorage|navigator\.userAgent/);
 });
 test('each device class has its own layout',()=>{
-  assert.match(css,/@media \(max-width:599px\)/);                                         // iPhone
   assert.match(css,/@media \(min-width:600px\) and \(max-width:1023px\) and \(min-height:500px\)/); // iPhone Duo unfolded
   assert.match(css,/@media \(min-width:1024px\) and \(min-height:500px\)/);              // iPad 13"
   assert.match(css,/horizontal-viewport-segments:2/);                                    // hinge

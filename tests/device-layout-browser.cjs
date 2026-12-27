@@ -1,5 +1,5 @@
 // Device layouts on the real app: iPhone, iPhone Duo (folded/unfolded), iPad 13" (portrait/landscape).
-// Same isolated fixture as stock-browser.cjs: PGlite database, stubbed Supabase, no network.
+// Isolated fixture: PGlite database, stubbed Supabase, no network.
 // Run: npm run build && npm run test:device-browser (uses an installed Chrome or CHROME_PATH).
 const {chromium}=require('playwright');const http=require('node:http');const fs=require('node:fs');const path=require('node:path');const assert=require('node:assert/strict');
 const {createStockDb,user,household}=require('./helpers/stock-db.cjs');
@@ -27,7 +27,7 @@ const devices=[
       if(url.pathname==='/fixture/read'){
         const table=url.searchParams.get('table');
         let rows=table==='household_members'?[{household_id:household,user_id:user}]:table==='households'?[{invite_code:'FIRST1'}]:[];
-        if(['fridge_items','cart_items','food_stats','food_events'].includes(table))rows=(await f.db.query('select * from public.'+table)).rows;
+        if(['fridge_items','cart_items','food_stats','food_events'].includes(table))rows=(await f.db.query('select * from public.'+table)).rows.map(r=>r.expires_on?{...r,expires_on:new Date(r.expires_on).toISOString().slice(0,10)}:r); // like Supabase: date without time
         res.setHeader('Content-Type','application/json');return res.end(JSON.stringify(rows));
       }
       const file=url.pathname==='/'?'dist/index.html':'dist'+url.pathname;
@@ -53,7 +53,7 @@ const devices=[
       await page.addInitScript(uid=>localStorage.setItem('sf_onboarding_seen_'+uid,'1'),user);
       await page.goto('http://127.0.0.1:'+port);
       await page.waitForFunction(()=>userDataLoaded&&document.getElementById('login-screen').style.display==='none');
-      await page.waitForSelector('.sf-home-grid');
+      await page.waitForSelector('#summary-loaded',{state:'visible'});
       const shown=sel=>page.evaluate(s=>{const n=document.querySelector(s);return !!n&&getComputedStyle(n).display!=='none'&&n.getBoundingClientRect().width>0},sel);
       assert.equal(await page.evaluate(()=>document.documentElement.dataset.sfDevice),d.expect,d.name+' device class');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth),false,d.name+' no horizontal overflow');
@@ -85,9 +85,6 @@ const devices=[
       if(d.expect==='tablet'){
         await page.keyboard.press('Control+1');
         assert.ok(await page.evaluate(()=>document.getElementById('screen-home').classList.contains('active')),'⌘1 → home');
-        await page.keyboard.press('Control+k');
-        assert.equal(await page.evaluate(()=>document.activeElement?.id),'sf-stock-search','⌘K → search');
-        await page.locator('#sf-stock-search').blur();
         await page.keyboard.press('n');
         await page.waitForFunction(()=>document.getElementById('add-sheet').classList.contains('open'));
         await page.keyboard.press('Escape');

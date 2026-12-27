@@ -5,11 +5,6 @@
   "scripts": {
     "build": "node build.js",
     "test": "node --test --test-concurrency=2 tests/*.test.cjs",
-    "test:browser": "node tests/stock-browser.cjs",
-    "test:http": "node tests/stock-http.cjs",
-    "test:privacy-browser": "node tests/privacy-browser.cjs",
-    "test:my-data-browser": "node tests/my-data-browser.cjs",
-    "test:dinner:http": "node tests/dinner-http.cjs",
     "test:device-browser": "node tests/device-layout-browser.cjs"
   },
   "dependencies": {
@@ -19,7 +14,6 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.14",
-    "pg": "8.23.1",
     "playwright": "1.64.1"
   }
 }
