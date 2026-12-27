@@ -363,8 +363,6 @@ html.sf-scrolled .sf-navbar{ opacity:1; transform:none; }
   body::after{ background:linear-gradient(rgba(242,242,247,0), rgba(242,242,247,.85) 70%); height:calc(70px + var(--safe-b)); }
   /* Кнопка «Назад» — стеклянный круг со стрелкой, как в iOS 26 */
   .back-row{ position:sticky; top:0; z-index:46; padding-top:calc(.5rem + var(--safe-t)); }
-  .back-btn.sf-glass-btn{ width:44px; height:44px; padding:0; border-radius:50%; justify-content:center; font-size:0; color:#000; }
-  .back-btn.sf-glass-btn::before{ content:''; width:11px; height:11px; border:solid #000; border-width:0 0 2.5px 2.5px; transform:translateX(2px) rotate(45deg); }
 }
 .fab{ background:var(--lime); }
 
@@ -389,4 +387,13 @@ html.sf-scrolled .sf-navbar{ opacity:1; transform:none; }
   .bottom-nav, .sf-glass-btn, .sheet, .sf-navbar{ background:#FFFFFF!important; border:1px solid #000!important; -webkit-backdrop-filter:none; backdrop-filter:none; }
   .fab{ border:1px solid #000!important; }
   :root{ --muted:#3C3C43; --field-line:#3C3C43; }
+}
+
+/* Проверка вёрстки 27.12: одинаково на iPhone и iPad */
+.back-btn.sf-glass-btn{ width:44px; height:44px; min-height:44px; padding:0; border-radius:50%; justify-content:center; font-size:0; color:#000; }
+.back-btn.sf-glass-btn::before{ content:''; width:11px; height:11px; border:solid #000; border-width:0 0 2.5px 2.5px; transform:translateX(2px) rotate(45deg); }
+.sidebar .side-item.active{ background:rgba(205,235,90,.55)!important; color:#000!important; font-weight:600; }
+@media (min-width:768px){
+  .ck-chips{ flex-wrap:wrap; overflow:visible; }
+  .hero-photo{ aspect-ratio:auto; height:220px; max-height:none; }
 }
